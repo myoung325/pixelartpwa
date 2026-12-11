@@ -1877,6 +1877,47 @@
       display: flex;
     }
 
+    .project-name-input {
+      font-family: var(--font-sans);
+      width: 170px;
+      min-height: 36px;
+      padding: 6px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background-color: var(--bg-subtle);
+      color: var(--text-primary);
+      font-size: 0.875rem;
+      font-weight: 600;
+      text-overflow: ellipsis;
+      cursor: text;
+    }
+
+    .project-name-input:hover {
+      border-color: var(--accent);
+    }
+
+    .project-name-input:focus {
+      border-color: var(--accent);
+      background-color: var(--bg-surface);
+      outline: none;
+    }
+
+    /* Narrower windows: File and About buttons become icon-only (labels stay in their tooltips) */
+    @media (max-width: 1199px) {
+      .btn-collapsible .btn-label {
+        display: none;
+      }
+
+      .btn-collapsible {
+        width: 36px;
+        padding: 0;
+      }
+
+      .project-name-input {
+        width: 140px;
+      }
+    }
+
     .file-group {
       display: inline-flex;
       align-items: center;
@@ -2061,6 +2102,8 @@
 
       <!-- Preset Grid Size, Theme Toggle, Install, About & PNG Export -->
       <div class="topbar-controls">
+        <input id="project-name-input" class="project-name-input" type="text" maxlength="60" value="Untitled" placeholder="Untitled" spellcheck="false" autocomplete="off" aria-label="Project name" title="Project name: used to name saved projects and downloaded PNGs" />
+
         <div class="history-group" role="group" aria-label="Undo, redo and clear">
           <button id="undo-btn" type="button" class="btn-ghost btn-icon" disabled title="Undo (Ctrl+Z)" aria-label="Undo">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -2078,31 +2121,31 @@
         </div>
 
         <div class="file-group" role="group" aria-label="File">
-          <button id="new-btn" type="button" class="btn-ghost" title="Start a new drawing">
+          <button id="new-btn" type="button" class="btn-ghost btn-collapsible" title="Start a new drawing">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
               <polyline points="14 2 14 8 20 8" />
               <line x1="12" y1="18" x2="12" y2="12" />
               <line x1="9" y1="15" x2="15" y2="15" />
             </svg>
-            <span>New</span>
+            <span class="btn-label">New</span>
           </button>
 
           <input id="import-image-input" type="file" accept=".pixart,image/png,image/*" hidden />
-          <button id="import-image-btn" type="button" class="btn-ghost" title="Open a .pixart project or an image (Ctrl+O)" aria-label="Open a .pixart project or a PNG image">
+          <button id="import-image-btn" type="button" class="btn-ghost btn-collapsible" title="Open a .pixart project or an image (Ctrl+O)" aria-label="Open a .pixart project or a PNG image">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="m6 14 1.45-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.55 6a2 2 0 0 1-1.94 1.5H4a2 2 0 0 1-2-2V5c0-1.1.9-2 2-2h3.93a2 2 0 0 1 1.66.9l.82 1.2a2 2 0 0 0 1.66.9H18a2 2 0 0 1 2 2v2" />
             </svg>
-            <span>Open</span>
+            <span class="btn-label">Open</span>
           </button>
 
-          <button id="save-project-btn" type="button" class="btn-ghost" title="Save the project with all layers and frames (Ctrl+S; Shift+click or Ctrl+Shift+S for Save As)" aria-label="Save project as a .pixart file">
+          <button id="save-project-btn" type="button" class="btn-ghost btn-collapsible" title="Save the project with all layers and frames (Ctrl+S; Shift+click or Ctrl+Shift+S for Save As)" aria-label="Save project as a .pixart file">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z" />
               <polyline points="17 21 17 13 7 13 7 21" />
               <polyline points="7 3 7 8 15 8" />
             </svg>
-            <span>Save</span>
+            <span class="btn-label">Save</span>
           </button>
         </div>
 
@@ -2126,13 +2169,13 @@
           <span>Install App</span>
         </button>
 
-        <button id="about-btn" type="button" class="btn-ghost" aria-label="About Pixel Art PWA">
+        <button id="about-btn" type="button" class="btn-ghost btn-collapsible" title="About Pixel Art PWA" aria-label="About Pixel Art PWA">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <circle cx="12" cy="12" r="10" />
             <line x1="12" y1="16" x2="12" y2="12" />
             <line x1="12" y1="8" x2="12.01" y2="8" />
           </svg>
-          <span>About</span>
+          <span class="btn-label">About</span>
         </button>
       </div>
     </div>
@@ -2771,6 +2814,7 @@
       // Central application state
       const state = {
         theme: 'light', // 'light' | 'neutral' | 'dark'
+        projectName: 'Untitled',
         gridWidth: 32,
         gridHeight: 32,
         frames: [], // [{ id, layers: [...], activeLayerIndex }]
@@ -2843,6 +2887,24 @@
       // The .pixart file this drawing was last opened from or saved to (when the browser allows it)
       let currentFileHandle = null;
       let currentFileName = '';
+      const projectNameInput = document.getElementById('project-name-input');
+
+      function setProjectName(name) {
+        const clean = String(name || '').replace(/[\u0000-\u001f]/g, '').trim().slice(0, 60);
+        state.projectName = clean || 'Untitled';
+        if (document.activeElement !== projectNameInput) projectNameInput.value = state.projectName;
+        document.title = state.projectName === 'Untitled' ? 'Pixel Art PWA' : state.projectName + ' – Pixel Art PWA';
+      }
+
+      /** File-system-safe base name from the project name (no extension). */
+      function fileBaseName() {
+        const base = state.projectName.replace(/[\\/:*?"<>|]/g, '').replace(/\s+/g, ' ').trim().replace(/^\.+/, '');
+        return base && base !== 'Untitled' ? base : 'pixel-art-' + state.gridWidth + 'x' + state.gridHeight;
+      }
+
+      function stripExtension(fileName) {
+        return String(fileName || '').replace(/\.[^.]+$/, '');
+      }
       const installPwaBtn = document.getElementById('install-pwa-btn');
       const aboutBtn = document.getElementById('about-btn');
       const aboutOverlay = document.getElementById('about-overlay');
@@ -3902,7 +3964,7 @@
 
           const url = outCanvas.toDataURL('image/png');
           const link = document.createElement('a');
-          link.download = 'pixel-art-spritesheet-' + count + 'frames-' + w + 'x' + h + '.png';
+          link.download = fileBaseName() + '-sprite-sheet.png';
           link.href = url;
           document.body.appendChild(link);
           link.click();
@@ -4024,6 +4086,7 @@
             gridColor: state.gridColor,
             showTargetPreview: state.showTargetPreview,
             background: state.background,
+            projectName: state.projectName,
             savedAt: Date.now()
           };
           window.localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
@@ -4174,6 +4237,9 @@
           }
           if (typeof parsed.showTargetPreview === 'boolean') {
             state.showTargetPreview = parsed.showTargetPreview;
+          }
+          if (typeof parsed.projectName === 'string') {
+            state.projectName = parsed.projectName.slice(0, 60) || 'Untitled';
           }
           if (typeof parsed.background === 'string' && /^#[0-9A-Fa-f]{6}$/.test(parsed.background)) {
             state.background = parsed.background.toUpperCase();
@@ -6275,7 +6341,7 @@
 
           const url = outCanvas.toDataURL('image/png');
           const link = document.createElement('a');
-          link.download = 'pixel-art-' + state.gridWidth + 'x' + state.gridHeight + '.png';
+          link.download = fileBaseName() + '.png';
           link.href = url;
           document.body.appendChild(link);
           link.click();
@@ -6439,6 +6505,7 @@
             state.activeFrameIndex = 0;
             currentFileHandle = null;
             currentFileName = '';
+            setProjectName(stripExtension(file.name).replace(/-sprite-sheet$/, ''));
             state.background = 'transparent';
             syncBackgroundUI();
             syncActiveFrameRefs();
@@ -7222,6 +7289,7 @@
           format: PIXART_FORMAT,
           version: PIXART_VERSION,
           app: 'Pixel Art PWA',
+          name: state.projectName,
           width: w,
           height: h,
           background: state.background,
@@ -7314,7 +7382,8 @@
           activeFrame: Number.isInteger(doc.activeFrame) ? Math.max(0, Math.min(frames.length - 1, doc.activeFrame)) : 0,
           background: typeof doc.background === 'string' && /^#[0-9A-Fa-f]{6}$/.test(doc.background) ? doc.background.toUpperCase() : 'transparent',
           fps: Number.isInteger(doc.fps) && doc.fps >= 1 && doc.fps <= 24 ? doc.fps : state.fps,
-          onionSkin: typeof doc.onionSkin === 'boolean' ? doc.onionSkin : state.onionSkin
+          onionSkin: typeof doc.onionSkin === 'boolean' ? doc.onionSkin : state.onionSkin,
+          name: typeof doc.name === 'string' ? doc.name : ''
         };
       }
 
@@ -7363,10 +7432,12 @@
       async function saveProject(saveAs) {
         try {
           const blob = await buildProjectBlob();
-          const suggested = currentFileName || ('pixel-art-' + state.gridWidth + 'x' + state.gridHeight + '.pixart');
+          const suggested = fileBaseName() + '.pixart';
 
           if (supportsFilePickers()) {
-            let handle = saveAs ? null : currentFileHandle;
+            // Save in place only while the project name still matches the open file; a renamed
+            // project asks where to save so the old file isn't overwritten under the wrong name
+            let handle = !saveAs && currentFileHandle && currentFileHandle.name === suggested ? currentFileHandle : null;
             if (!handle) {
               handle = await window.showSaveFilePicker({ suggestedName: suggested, types: PIXART_PICKER_TYPES });
             }
@@ -7375,6 +7446,8 @@
             await writable.close();
             currentFileHandle = handle;
             currentFileName = handle.name;
+            setProjectName(stripExtension(handle.name));
+            scheduleAutosave();
             showStatus('Saved project "' + handle.name + '".', 'success');
             return true;
           }
@@ -7405,6 +7478,8 @@
           replaceDocument(d);
           currentFileHandle = handle || null;
           currentFileName = file.name;
+          setProjectName(d.name || stripExtension(file.name));
+          scheduleAutosave();
           showStatus('Opened "' + file.name + '" (' + d.w + ' × ' + d.h + ', ' + d.frames.length +
             (d.frames.length === 1 ? ' frame).' : ' frames).'), 'success');
         } catch (err) {
@@ -7471,9 +7546,23 @@
         });
         currentFileHandle = null;
         currentFileName = '';
+        setProjectName('Untitled');
+        scheduleAutosave();
         closeNewDialog();
         showStatus('Started a new ' + w + ' × ' + h + ' canvas. Changed your mind? Press Undo.', 'success');
       }
+
+      projectNameInput.addEventListener('input', function () {
+        setProjectName(projectNameInput.value);
+        scheduleAutosave();
+      });
+      projectNameInput.addEventListener('blur', function () {
+        setProjectName(projectNameInput.value);
+        projectNameInput.value = state.projectName;
+      });
+      projectNameInput.addEventListener('keydown', function (evt) {
+        if (evt.key === 'Enter' || evt.key === 'Escape') projectNameInput.blur();
+      });
 
       newBtn.addEventListener('click', openNewDialog);
       document.getElementById('new-cancel-btn').addEventListener('click', closeNewDialog);
@@ -7651,6 +7740,7 @@
         gridLabel.textContent = state.gridWidth + ' × ' + state.gridHeight;
         setZoom(state.zoom);
         setTheme(state.theme);
+        setProjectName(state.projectName);
         isInitialized = true;
         if (!hasSavedZoom) {
           // First run: open the canvas as large as fits

@@ -44,6 +44,7 @@ No download or account is needed. Install it straight from the browser:
 * **Animation Timeline:** Toggle the **Animation** button under Tools to show or hide the timeline. Create up to 24 animation frames with Play/Pause preview, adjustable playback speed (1–24 FPS), **Onion Skin** overlay, drag-and-drop frame reordering, and one-click horizontal **Sprite Sheet PNG** export.
 
 ### Projects (`.pixart` files)
+* **Project name:** The name box at the top (left of Undo) names saved projects (`My Robot.pixart`), downloaded PNGs (`My Robot.png`), and sprite sheets, and shows in the window title. It's saved inside the project and restored when you reopen it.
 * **New:** Start a fresh drawing (pick a size and background) with one layer and one frame. It's undoable, and the dialog offers to save the current drawing first.
 * **Save (`Ctrl+S`):** Saves everything, including all layers, animation frames, canvas size, background, and playback speed, to a single `.pixart` file. In Chrome and on Chromebooks, Save remembers the file and updates it in place; **Shift+click** or `Ctrl+Shift+S` saves a copy under a new name.
 * **Open (`Ctrl+O`):** Opens `.pixart` projects with everything intact, or a PNG/image as a new single-layer drawing. Opening is undoable too.
