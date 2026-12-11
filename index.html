@@ -2219,7 +2219,7 @@
             </svg>
           </button>
 
-          <button id="tool-line" type="button" class="tool-btn" aria-pressed="false" aria-label="Line Tool" title="Line Tool">
+          <button id="tool-line" type="button" class="tool-btn" aria-pressed="false" aria-label="Line Tool (hold Shift to snap to 45°)" title="Line Tool: hold Shift to snap to horizontal, vertical or 45°">
             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <line x1="5" y1="19" x2="19" y2="5" />
               <circle cx="5" cy="19" r="2" />
@@ -2227,13 +2227,13 @@
             </svg>
           </button>
 
-          <button id="tool-rect" type="button" class="tool-btn" aria-pressed="false" aria-label="Rectangle Tool" title="Rectangle Tool">
+          <button id="tool-rect" type="button" class="tool-btn" aria-pressed="false" aria-label="Rectangle Tool (hold Shift for a square)" title="Rectangle Tool: hold Shift for a perfect square">
             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <rect x="4" y="5" width="16" height="14" rx="1" />
             </svg>
           </button>
 
-          <button id="tool-ellipse" type="button" class="tool-btn" aria-pressed="false" aria-label="Ellipse Tool" title="Ellipse Tool">
+          <button id="tool-ellipse" type="button" class="tool-btn" aria-pressed="false" aria-label="Ellipse Tool (hold Shift for a circle)" title="Ellipse Tool: hold Shift for a perfect circle">
             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <ellipse cx="12" cy="12" rx="9" ry="6.5" />
             </svg>
@@ -2398,6 +2398,7 @@
               <span id="shape-stroke-readout" class="mono-badge">1px</span>
             </div>
           </div>
+          <p id="shape-shift-note" class="helper-note">Hold <strong>Shift</strong> while dragging for a perfect circle.</p>
         </div>
 
         <!-- Text Tool Options Panel -->
@@ -2826,6 +2827,7 @@
         fps: 6,
         onionSkin: false,
         isPlaying: false,
+        shiftHeld: false,
         tool: 'pencil', // 'pencil' | 'brush' | 'eraser' | 'fill' | 'line' | 'rect' | 'ellipse' | 'text' | 'cutmove' | 'crop' | 'eyedropper' | 'blur'
         color: '#000000',
         brushSize: 3,
@@ -5348,8 +5350,9 @@
         if (state.isPointerDown && state.dragStartCell && state.currentCell) {
           const sx = state.dragStartCell.x;
           const sy = state.dragStartCell.y;
-          const cx = state.currentCell.x;
-          const cy = state.currentCell.y;
+          const shapeEnd = constrainShapeEnd(state.dragStartCell, state.currentCell, state.pointerMode);
+          const cx = shapeEnd.x;
+          const cy = shapeEnd.y;
 
           if (state.pointerMode === 'line') {
             const basePts = getBresenhamLine(sx, sy, cx, cy);
@@ -5580,6 +5583,27 @@
         ctx.fillStyle = 'rgba(255, 255, 255, 0.32)';
         ctx.fill(lightPath);
         ctx.restore();
+      }
+
+      /**
+       * With Shift held: Ellipse -> circle, Rectangle -> square (equal width and height),
+       * Line -> snapped to horizontal, vertical or 45°.
+       */
+      function constrainShapeEnd(start, end, mode) {
+        if (!state.shiftHeld || !start || !end) return end;
+        if (mode !== 'line' && mode !== 'rect' && mode !== 'ellipse') return end;
+        const dx = end.x - start.x;
+        const dy = end.y - start.y;
+        const sx = dx < 0 ? -1 : 1;
+        const sy = dy < 0 ? -1 : 1;
+        const ax = Math.abs(dx);
+        const ay = Math.abs(dy);
+        if (mode === 'line') {
+          if (ax > ay * 2) return { x: end.x, y: start.y };
+          if (ay > ax * 2) return { x: start.x, y: end.y };
+        }
+        const size = Math.max(ax, ay);
+        return { x: start.x + sx * size, y: start.y + sy * size };
       }
 
       function getGridCellFromPointer(evt) {
@@ -6055,6 +6079,12 @@
           brushPanelNote.textContent = state.blurAlphaBlend
             ? 'Softens colors and alpha-blends edges into transparent pixels.'
             : 'Blends neighboring painted colors while keeping edges opaque.';
+        }
+        const shiftNote = document.getElementById('shape-shift-note');
+        if (shiftNote) {
+          shiftNote.innerHTML = state.tool === 'line'
+            ? 'Hold <strong>Shift</strong> to snap to horizontal, vertical or 45°.'
+            : 'Hold <strong>Shift</strong> while dragging for a perfect ' + (state.tool === 'rect' ? 'square.' : 'circle.');
         }
         if (state.tool === 'line') {
           shapePanelTitle.textContent = 'Line Options';
@@ -6869,6 +6899,7 @@
       });
 
       canvas.addEventListener('pointermove', function (evt) {
+        state.shiftHeld = evt.shiftKey;
         if (!state.isPointerDown) {
           const prevHover = state.currentCell;
           const cell = getGridCellFromPointer(evt);
@@ -6979,7 +7010,9 @@
           cachedCanvasRect = null;
           return;
         }
-        const endCell = (evt && getGridCellFromPointer(evt)) || state.currentCell || state.dragStartCell;
+        if (evt && typeof evt.shiftKey === 'boolean') state.shiftHeld = evt.shiftKey;
+        const rawEndCell = (evt && getGridCellFromPointer(evt)) || state.currentCell || state.dragStartCell;
+        const endCell = constrainShapeEnd(state.dragStartCell, rawEndCell, state.pointerMode);
         const startCell = state.dragStartCell;
         const didModifyStroke = strokeModified;
 
@@ -7776,6 +7809,16 @@
           }
         });
       }
+
+      function onShiftChange(evt) {
+        if (evt.key !== 'Shift') return;
+        state.shiftHeld = evt.type === 'keydown';
+        if (state.isPointerDown && (state.pointerMode === 'line' || state.pointerMode === 'rect' || state.pointerMode === 'ellipse')) {
+          requestRender();
+        }
+      }
+      document.addEventListener('keydown', onShiftChange);
+      document.addEventListener('keyup', onShiftChange);
 
       // Keyboard shortcuts
       document.addEventListener('keydown', function (evt) {

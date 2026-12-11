@@ -28,7 +28,7 @@ No download or account is needed. Install it straight from the browser:
 * **Blur Brush (`U`):** Softens colors with adjustable size, strength (10–100%), and optional alpha-blended edges.
 * **Eraser (`E`):** Adjustable size from a single 1px pixel up to a 12px round eraser, with live grid preview (also accessible anytime via **Right-Click**).
 * **Fill Bucket (`G`):** Contiguous flood fill.
-* **Shapes & Lines:** Bresenham Line, Rectangle, and Ellipse tools with **Outline**, **Filled**, and **Filled + Outline** styles plus adjustable thickness (1–6px).
+* **Shapes & Lines:** Bresenham Line, Rectangle, and Ellipse tools with **Outline**, **Filled**, and **Filled + Outline** styles plus adjustable thickness (1–6px). Hold **Shift** while dragging for a perfect circle or square, or to snap lines to horizontal, vertical, or 45°.
 * **Pixel Text Tool:** Stamp crisp pixel text using system Sans-Serif, Serif, Monospace, or Display fonts (8–48px) with Bold, Italic, Underline, and Strikethrough toggles.
 * **Cut & Move Selection:** Drag to cut a rectangular region, drag to reposition it, rotate or flip just that selection, and press **Enter** to place (or **Esc** to cancel).
 * **Crop, Resize, Rotate & Flip Tool:** Drag a crop box, resize/resample the whole drawing to exact dimensions, or rotate (90° left/right, 180°) and flip (horizontal/vertical) every layer and frame, all from one tool panel. Eight always-available outer edge/corner handles also crop or expand the canvas on the fly.
@@ -79,6 +79,7 @@ No download or account is needed. Install it straight from the browser:
 | `Ctrl/Cmd + S` | Save project (`.pixart`) |
 | `Ctrl/Cmd + Shift + S` | Save project as a new file |
 | `Ctrl/Cmd + O` | Open a project or image |
+| `Shift` + drag | Perfect circle (Ellipse), square (Rectangle), or 45°-snapped line (Line) |
 | `Enter` | Commit active Cut & Move selection or Crop box |
 | `Esc` | Cancel active Cut & Move, Crop, resize handle drag, or close About modal |
 
