@@ -1291,6 +1291,108 @@
     .frame-card.is-active .frame-num {
       color: var(--accent-text);
     }
+
+    /* About Modal Overlay */
+    .about-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.72);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 100;
+    }
+
+    .about-backdrop.open {
+      display: flex;
+    }
+
+    .about-panel {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      width: 100%;
+      max-width: 440px;
+      box-shadow: var(--shadow-md);
+      color: var(--text-primary);
+    }
+
+    .about-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .about-header h2 {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .about-privacy-callout {
+      background-color: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      margin-bottom: 14px;
+      font-size: 0.84rem;
+      line-height: 1.45;
+      color: var(--text-secondary);
+    }
+
+    .about-privacy-callout strong {
+      color: #059669;
+      display: block;
+      margin-bottom: 3px;
+    }
+
+    body[data-theme="dark"] .about-privacy-callout strong {
+      color: #34d399;
+    }
+
+    .about-text {
+      font-size: 0.86rem;
+      line-height: 1.5;
+      color: var(--text-secondary);
+      margin: 0 0 16px;
+    }
+
+    .about-links {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .about-link {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-strong);
+      color: var(--accent-text);
+      text-decoration: none;
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 0.86rem;
+      font-weight: 600;
+      transition: border-color 140ms ease, background-color 140ms ease;
+    }
+
+    .about-link:hover {
+      border-color: var(--accent);
+      background-color: var(--accent-soft);
+    }
+
+    .about-link span.arrow {
+      color: var(--text-muted);
+      font-size: 0.82rem;
+    }
   </style>
 </head>
 <body>
@@ -1310,11 +1412,10 @@
         </div>
         <div>
           <h1 class="brand-title">Pixel Art PWA</h1>
-          <p class="brand-subtitle">Offline-ready Progressive Web App • No login or tracking • Installable on Chromebooks &amp; desktops</p>
         </div>
       </div>
 
-      <!-- Preset Grid Size, Theme Toggle, Install & PNG Export -->
+      <!-- Preset Grid Size, Theme Toggle, Install, About & PNG Export -->
       <div class="topbar-controls">
         <label for="preset-size-select" class="control-label">Preset:</label>
         <select id="preset-size-select" class="select-control" aria-label="Select preset grid size">
@@ -1361,6 +1462,15 @@
             <polyline points="9.5 9.5 12 12 14.5 9.5" />
           </svg>
           <span>Install App</span>
+        </button>
+
+        <button id="about-btn" type="button" class="btn-ghost" aria-label="About Pixel Art PWA">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10" />
+            <line x1="12" y1="16" x2="12" y2="12" />
+            <line x1="12" y1="8" x2="12.01" y2="8" />
+          </svg>
+          <span>About</span>
         </button>
       </div>
     </div>
@@ -1760,6 +1870,40 @@
     </section>
   </main>
 
+  <!-- About Overlay -->
+  <div id="about-overlay" class="about-backdrop" role="dialog" aria-modal="true" aria-labelledby="about-modal-title" aria-hidden="true">
+    <div class="about-panel">
+      <div class="about-header">
+        <h2 id="about-modal-title">About Pixel Art PWA</h2>
+        <button id="close-about-btn" type="button" class="btn-ghost">Close</button>
+      </div>
+
+      <div class="about-privacy-callout">
+        <strong>100% Local &amp; Private • Zero Uploads</strong>
+        All pixel art, layers, animation frames, and imported or exported PNG files are processed strictly in your browser's local memory and storage. No servers, cloud storage, accounts, or tracking cookies are used.
+      </div>
+
+      <p class="about-text">
+        Developed by Mike Young for the <strong>DeForest Area School District</strong> using <strong>Gemini</strong> to provide a simple, privacy-first pixel art studio for classrooms and staff.
+      </p>
+
+      <div class="about-links">
+        <a class="about-link" href="https://github.com/myoung325/pixelartpwa" target="_blank" rel="noopener noreferrer">
+          <span>GitHub Repository</span>
+          <span class="arrow">↗</span>
+        </a>
+        <a class="about-link" href="https://github.com/myoung325/pixelartpwa/blob/main/PRIVACY.md" target="_blank" rel="noopener noreferrer">
+          <span>Privacy Policy (PRIVACY.md)</span>
+          <span class="arrow">↗</span>
+        </a>
+        <a class="about-link" href="https://github.com/myoung325/pixelartpwa/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">
+          <span>MIT License (LICENSE)</span>
+          <span class="arrow">↗</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
   <script>
     (function () {
       'use strict';
@@ -1863,6 +2007,9 @@
       const importImageBtn = document.getElementById('import-image-btn');
       const exportPngBtn = document.getElementById('export-png-btn');
       const installPwaBtn = document.getElementById('install-pwa-btn');
+      const aboutBtn = document.getElementById('about-btn');
+      const aboutOverlay = document.getElementById('about-overlay');
+      const closeAboutBtn = document.getElementById('close-about-btn');
       const metaThemeColor = document.getElementById('meta-theme-color');
       let deferredInstallPrompt = null;
 
@@ -5446,6 +5593,34 @@
       });
       exportPngBtn.addEventListener('click', exportCanvasPng);
 
+      // About modal open/close helpers
+      function openAboutModal() {
+        if (!aboutOverlay) return;
+        aboutOverlay.classList.add('open');
+        aboutOverlay.setAttribute('aria-hidden', 'false');
+        if (closeAboutBtn) closeAboutBtn.focus();
+      }
+
+      function closeAboutModal() {
+        if (!aboutOverlay) return;
+        aboutOverlay.classList.remove('open');
+        aboutOverlay.setAttribute('aria-hidden', 'true');
+      }
+
+      if (aboutBtn) {
+        aboutBtn.addEventListener('click', openAboutModal);
+      }
+      if (closeAboutBtn) {
+        closeAboutBtn.addEventListener('click', closeAboutModal);
+      }
+      if (aboutOverlay) {
+        aboutOverlay.addEventListener('click', function (evt) {
+          if (evt.target === aboutOverlay) {
+            closeAboutModal();
+          }
+        });
+      }
+
       // Keyboard shortcuts
       document.addEventListener('keydown', function (evt) {
         const tag = evt.target && evt.target.tagName ? evt.target.tagName.toUpperCase() : '';
@@ -5480,6 +5655,10 @@
           evt.preventDefault();
           applyCrop();
         } else if (key === 'escape') {
+          if (aboutOverlay && aboutOverlay.classList.contains('open')) {
+            closeAboutModal();
+            return;
+          }
           cancelClearConfirmation();
           if (canvasHandleDrag) {
             cancelCanvasHandleDrag();
