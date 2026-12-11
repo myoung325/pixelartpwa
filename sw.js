@@ -1,5 +1,5 @@
 /* Pixel Art PWA — Offline Service Worker */
-const CACHE_NAME = 'pixel-art-pwa-v1';
+const CACHE_NAME = 'pixel-art-pwa-v2';
 const APP_SHELL_ASSETS = [
   './',
   './index.html',
