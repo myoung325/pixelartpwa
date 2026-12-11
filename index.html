@@ -490,6 +490,18 @@
       color: var(--text-primary);
     }
 
+    /* Animation and Settings live in the tool grid but open panels rather than selecting a tool */
+    .tool-btn.tool-toggle {
+      border-style: dashed;
+      border-color: var(--border-strong);
+      background-color: transparent;
+    }
+
+    .tool-btn.tool-toggle:hover {
+      border-color: var(--accent);
+      color: var(--accent-text);
+    }
+
     .tool-btn[aria-pressed="true"] {
       border-color: var(--accent);
       background-color: var(--accent-soft);
@@ -655,7 +667,7 @@
     /* Panel toggle buttons (Settings / Animation) under the tool grid */
     .panel-toggle-row {
       display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-columns: 1fr;
       gap: 6px;
       margin-top: 8px;
     }
@@ -2288,6 +2300,276 @@
       width: 32px;
       height: 32px;
     }
+
+    /* ===== Settings dialog ===== */
+    .settings-backdrop {
+      background: rgba(15, 23, 42, 0.18);
+      backdrop-filter: none;
+    }
+
+    .settings-panel {
+      max-width: 620px;
+      max-height: calc(100vh - 40px);
+      overflow-y: auto;
+    }
+
+    .settings-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px 22px;
+    }
+
+    @media (max-width: 560px) {
+      .settings-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .settings-section {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .settings-heading {
+      margin: 0 0 2px;
+      padding-bottom: 4px;
+      border-bottom: 1px solid var(--border-subtle);
+      font-size: 0.6875rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+    }
+
+    .settings-panel .field-row {
+      font-size: 0.8125rem;
+    }
+
+    .settings-panel .field-row .select-control {
+      flex: 0 1 150px;
+    }
+
+    .settings-panel .toggle-label {
+      font-size: 0.8125rem;
+    }
+
+    .settings-footnote {
+      margin-top: 14px;
+    }
+
+    .shortcuts-status {
+      margin: 0 0 10px;
+    }
+
+    .shortcuts-status:empty {
+      display: none;
+    }
+
+    /* ===== Ultra-compact layout: snapped half-screen Chromebook windows and very short windows ===== */
+    body.ultra {
+      height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
+    }
+
+    body.ultra .topbar {
+      padding: 4px 8px;
+    }
+
+    body.ultra .topbar-inner,
+    body.ultra .topbar-controls {
+      flex-wrap: nowrap;
+      gap: 4px;
+    }
+
+    body.ultra .brand {
+      gap: 0;
+    }
+
+    body.ultra .brand-icon {
+      width: 28px;
+      height: 28px;
+    }
+
+    body.ultra .brand-title,
+    body.ultra .btn-collapsible .btn-label,
+    body.ultra #export-png-btn .btn-label,
+    body.ultra .btn-clear .btn-label {
+      display: none;
+    }
+
+    /* The confirm step still spells itself out */
+    body.ultra .btn-clear.is-confirming .btn-label {
+      display: inline;
+    }
+
+    body.ultra .btn-ghost,
+    body.ultra .btn-primary,
+    body.ultra .btn-clear,
+    body.ultra .project-name-input {
+      min-height: 30px;
+    }
+
+    body.ultra .btn-icon,
+    body.ultra .btn-collapsible,
+    body.ultra #export-png-btn,
+    body.ultra .btn-clear {
+      min-width: 30px;
+      width: auto;
+      padding-left: 7px;
+      padding-right: 7px;
+    }
+
+    body.ultra .history-group,
+    body.ultra .file-group {
+      gap: 4px;
+      margin-right: 4px;
+    }
+
+    body.ultra .project-name-input {
+      width: 108px;
+      font-size: 0.8125rem;
+    }
+
+    body.ultra .workspace {
+      flex: 1 1 auto;
+      min-height: 0;
+      flex-direction: row;
+      align-items: stretch;
+      padding: 6px 8px;
+      gap: 8px;
+    }
+
+    body.ultra .sidebar {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      width: 172px;
+      align-self: flex-start;
+      max-height: 100%;
+      overflow-y: auto;
+      padding: 8px;
+      gap: 7px;
+    }
+
+    body.ultra .sidebar .section-box {
+      border-top: 1px solid var(--border-subtle);
+      padding-top: 6px;
+    }
+
+    body.ultra .sidebar .section-box:first-child {
+      border-top: none;
+      padding-top: 0;
+    }
+
+    body.ultra .section-heading {
+      margin-bottom: 4px;
+    }
+
+    body.ultra .tools-grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 4px;
+    }
+
+    body.ultra .bg-chip {
+      display: none;
+    }
+
+    body.ultra .bg-row {
+      gap: 6px;
+    }
+
+    body.ultra .tool-btn {
+      height: 30px;
+    }
+
+    body.ultra .palette-header {
+      margin-bottom: 5px;
+    }
+
+    body.ultra .seg-btn {
+      padding: 2px 6px;
+      font-size: 0.625rem;
+    }
+
+    body.ultra .palette-grid {
+      gap: 2px;
+    }
+
+    body.ultra .palette-grid .swatch-btn,
+    body.ultra .palette-grid .swatch-empty {
+      height: 18px;
+      border-radius: 4px;
+    }
+
+    body.ultra .active-color-bar {
+      padding: 2px 4px 2px 8px;
+    }
+
+    body.ultra .active-color-caption {
+      display: none;
+    }
+
+    body.ultra .bg-row label {
+      font-size: 0.6875rem;
+    }
+
+    body.ultra .options-panel {
+      padding: 6px;
+    }
+
+    body.ultra .stage {
+      flex: 1 1 auto;
+      min-width: 0;
+      min-height: 0;
+      padding: 6px 8px;
+    }
+
+    body.ultra .stage-footer {
+      margin-bottom: 6px;
+      gap: 4px 12px;
+    }
+
+    body.ultra .info-extra {
+      display: none;
+    }
+
+    body.ultra .canvas-area {
+      flex: 1 1 auto;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    body.ultra .viewport-scroll {
+      flex: 1 1 auto;
+      min-height: 120px;
+      max-height: none;
+      padding: 8px;
+    }
+
+    body.ultra .timeline-panel {
+      flex-shrink: 0;
+      margin-top: 6px;
+      padding: 5px 8px;
+    }
+
+    body.ultra .timeline-btn {
+      min-height: 24px;
+      padding: 2px 6px;
+      font-size: 0.6875rem;
+    }
+
+    body.ultra .frame-card {
+      width: 38px;
+    }
+
+    body.ultra .frame-thumb-wrap {
+      width: 28px;
+      height: 28px;
+    }
   </style>
 </head>
 <body>
@@ -2327,7 +2609,14 @@
               <path d="M3 17a9 9 0 0 1 9-9 9 9 0 0 1 6 2.3L21 13" />
             </svg>
           </button>
-          <button id="clear-btn" type="button" class="btn-clear" title="Erase the active layer (asks to confirm)">Clear Canvas</button>
+          <button id="clear-btn" type="button" class="btn-clear" title="Clear Canvas: erase the active layer (asks to confirm)" aria-label="Clear Canvas">
+            <svg class="clear-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 6h18" />
+              <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" />
+              <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+            </svg>
+            <span id="clear-btn-label" class="btn-label">Clear Canvas</span>
+          </button>
         </div>
 
         <div class="file-group" role="group" aria-label="File">
@@ -2359,13 +2648,13 @@
           </button>
         </div>
 
-        <button id="export-png-btn" type="button" class="btn-primary">
+        <button id="export-png-btn" type="button" class="btn-primary" title="Download PNG" aria-label="Download PNG">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
             <polyline points="7 10 12 15 17 10" />
             <line x1="12" y1="15" x2="12" y2="3" />
           </svg>
-          <span>Download PNG</span>
+          <span class="btn-label">Download PNG</span>
         </button>
 
         <button id="install-pwa-btn" type="button" class="btn-ghost" hidden aria-label="Install Pixel Art PWA">
@@ -2377,6 +2666,13 @@
             <polyline points="9.5 9.5 12 12 14.5 9.5" />
           </svg>
           <span>Install App</span>
+        </button>
+
+        <button id="settings-toggle-btn" type="button" class="btn-ghost btn-icon" aria-pressed="false" aria-haspopup="dialog" title="Settings" aria-label="Settings">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="3" />
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+            </svg>
         </button>
 
         <button id="about-btn" type="button" class="btn-ghost btn-collapsible" title="About Pixel Art PWA" aria-label="About Pixel Art PWA">
@@ -2467,10 +2763,27 @@
             </svg>
           </button>
 
-          <button id="tool-crop" type="button" class="tool-btn" aria-pressed="false" aria-label="Crop, Resize, Rotate &amp; Flip" title="Crop, Resize, Rotate &amp; Flip">
+          <button id="tool-crop" type="button" class="tool-btn" aria-pressed="false" aria-label="Crop" title="Crop: drag a box to keep part of the picture">
             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M6 2v14a2 2 0 0 0 2 2h14" />
               <path d="M18 22V8a2 2 0 0 0-2-2H2" />
+            </svg>
+          </button>
+
+          <button id="tool-resize" type="button" class="tool-btn" aria-pressed="false" aria-label="Resize and Resample" title="Resize &amp; Resample: change the canvas size">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 3 9 15" />
+              <path d="M12 3H3v18h18v-9" />
+              <path d="M16 3h5v5" />
+              <path d="M14 15H9v-5" />
+            </svg>
+          </button>
+
+          <button id="tool-transform" type="button" class="tool-btn" aria-pressed="false" aria-label="Rotate and Flip" title="Rotate &amp; Flip the whole picture">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 5H6a2 2 0 0 0-2 2v3" />
+              <path d="m9 8 3-3-3-3" />
+              <path d="M4 14v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2" />
             </svg>
           </button>
 
@@ -2488,18 +2801,9 @@
               <path d="M9.5 14.5a3.5 3.5 0 0 0 5 0" opacity="0.65" />
             </svg>
           </button>
-        </div>
 
-        <div class="panel-toggle-row" role="group" aria-label="Show or hide panels">
-          <button id="settings-toggle-btn" type="button" class="panel-toggle-btn" aria-pressed="false" aria-controls="panel-settings" title="Canvas settings">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <circle cx="12" cy="12" r="3" />
-              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
-            </svg>
-            <span>Settings</span>
-          </button>
-          <button id="animation-toggle-btn" type="button" class="panel-toggle-btn" aria-pressed="false" aria-controls="timeline-panel" title="Show or hide the animation timeline">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <button id="animation-toggle-btn" type="button" class="tool-btn tool-toggle" aria-pressed="false" aria-controls="timeline-panel" aria-label="Show or hide the animation timeline" title="Animation: show or hide the frames timeline">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <rect x="2" y="2" width="20" height="20" rx="2.18" />
               <line x1="7" y1="2" x2="7" y2="22" />
               <line x1="17" y1="2" x2="17" y2="22" />
@@ -2509,77 +2813,16 @@
               <line x1="17" y1="17" x2="22" y2="17" />
               <line x1="17" y1="7" x2="22" y2="7" />
             </svg>
-            <span>Animation</span>
+          </button>
+
+          <button id="tool-settings-btn" type="button" class="tool-btn tool-toggle" aria-label="Settings" title="Settings">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="3" />
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+            </svg>
           </button>
         </div>
 
-        <!-- Canvas Settings Panel (toggled by the Settings button, independent of the active tool) -->
-        <div id="panel-settings" class="options-panel" hidden>
-          <p class="options-panel-title">Settings</p>
-          <div class="field-row">
-            <label for="theme-select">Theme</label>
-            <select id="theme-select" class="select-control" aria-label="App theme">
-              <option value="light" selected>Light</option>
-              <option value="neutral">Neutral</option>
-              <option value="dark">Dark</option>
-            </select>
-          </div>
-          <div class="toggle-row">
-            <label for="grid-toggle" class="toggle-label">Show Grid Lines</label>
-            <input id="grid-toggle" type="checkbox" checked class="toggle-checkbox" />
-          </div>
-          <div class="field-row">
-            <label for="grid-color-select">Grid Color</label>
-            <select id="grid-color-select" class="select-control" aria-label="Grid line color">
-              <option value="auto" selected>Auto</option>
-              <option value="#FFFFFF">Light</option>
-              <option value="#000000">Dark</option>
-              <option value="custom">Custom…</option>
-            </select>
-            <input id="grid-color-input" type="color" value="#ff00ff" class="custom-color-input" aria-label="Custom grid line color" title="Custom grid line color" hidden />
-          </div>
-          <div class="toggle-row">
-            <label for="preview-toggle" class="toggle-label">Preview Modified Pixels</label>
-            <input id="preview-toggle" type="checkbox" checked class="toggle-checkbox" />
-          </div>
-          <div class="field-row">
-            <label for="layout-select" title="Comfortable: roomy. Compact: tighter, for shorter screens like Chromebooks. Auto: compact when the window is under 800px tall">Layout</label>
-            <select id="layout-select" class="select-control" aria-label="Layout density">
-              <option value="auto" selected>Auto</option>
-              <option value="comfortable">Roomy</option>
-              <option value="compact">Compact</option>
-            </select>
-          </div>
-          <div class="field-row">
-            <label for="canvas-align-select" title="Canvas position in the work area">Position</label>
-            <select id="canvas-align-select" class="select-control" aria-label="Where the canvas sits in the work area">
-              <option value="center" selected>Centered</option>
-              <option value="left">Left</option>
-            </select>
-          </div>
-          <div class="field-row">
-            <label for="cursor-select">Cursor</label>
-            <select id="cursor-select" class="select-control" aria-label="Mouse cursor over the canvas">
-              <option value="crosshair" selected>Crosshair</option>
-              <option value="arrow">Arrow</option>
-              <option value="icons">Tool icons</option>
-              <option value="dot">Dot</option>
-            </select>
-          </div>
-          <div class="field-row">
-            <label for="custom-mode-select" title="How new colors fill the 4th (custom) palette row">Custom Row</label>
-            <select id="custom-mode-select" class="select-control" aria-label="How new colors fill the custom colors row">
-              <option value="replace" selected>Replace</option>
-              <option value="recent">Shift</option>
-            </select>
-          </div>
-          <p class="helper-note" id="custom-mode-note">A new color replaces the custom slot you have selected (or fills an empty slot).</p>
-          <div class="toggle-row">
-            <label for="notify-toggle" class="toggle-label">Show Notifications</label>
-            <input id="notify-toggle" type="checkbox" checked class="toggle-checkbox" />
-          </div>
-          <p class="helper-note">Warnings (like "Confirm Clear?") always show.</p>
-        </div>
 
         <!-- Brush & Blur Size Panel -->
         <div id="panel-brush" class="options-panel" hidden>
@@ -2689,8 +2932,10 @@
             <button id="crop-apply-btn" type="button" class="btn-mini btn-mini-accent" disabled>Apply Crop</button>
             <button id="crop-cancel-btn" type="button" class="btn-mini" disabled>Cancel</button>
           </div>
+        </div>
 
-          <div class="options-divider"></div>
+        <!-- Resize & Resample Panel -->
+        <div id="panel-resize" class="options-panel" hidden>
           <p class="options-panel-title">Resize &amp; Resample</p>
           <div class="field-row">
             <label for="preset-size-select">Preset</label>
@@ -2725,8 +2970,10 @@
             <button id="apply-size-btn" type="button" class="btn-mini btn-mini-accent">Resize / Set Grid</button>
           </div>
           <p class="helper-note">Scales every layer and frame to the new size.</p>
+        </div>
 
-          <div class="options-divider"></div>
+        <!-- Rotate & Flip Panel -->
+        <div id="panel-transform" class="options-panel" hidden>
           <p class="options-panel-title">Rotate &amp; Flip</p>
           <div class="transform-grid" role="group" aria-label="Rotate and flip">
             <button type="button" class="transform-btn" data-transform="ccw" data-scope="image" title="Rotate 90° left" aria-label="Rotate 90° left"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /><path d="M3 3v5h5" /></svg></button>
@@ -2734,7 +2981,8 @@
             <button type="button" class="transform-btn" data-transform="180" data-scope="image" title="Rotate 180°" aria-label="Rotate 180°"><span class="transform-text">180°</span></button>
             <button type="button" class="transform-btn" data-transform="flipH" data-scope="image" title="Flip horizontal (mirror left ↔ right)" aria-label="Flip horizontal (mirror left ↔ right)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 7 5 5-5 5V7" /><path d="m21 7-5 5 5 5V7" /><path d="M12 20v2" /><path d="M12 14v2" /><path d="M12 8v2" /><path d="M12 2v2" /></svg></button>
             <button type="button" class="transform-btn" data-transform="flipV" data-scope="image" title="Flip vertical (upside down)" aria-label="Flip vertical (upside down)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="transform: rotate(90deg);"><path d="m3 7 5 5-5 5V7" /><path d="m21 7-5 5 5 5V7" /><path d="M12 20v2" /><path d="M12 14v2" /><path d="M12 8v2" /><path d="M12 2v2" /></svg></button>
-          </div>
+  
+        </div>
           <p class="helper-note">Turns the whole picture (all layers and frames). To turn just part of it, select that part with Cut &amp; Move first.</p>
         </div>
       </div>
@@ -2841,10 +3089,10 @@
           <strong id="footer-zoom-label" class="footer-zoom-value" title="1x = actual size">8x</strong>
           <button id="zoom-fit-btn" type="button" class="zoom-fit-btn" title="Zoom so the whole canvas fits">Fit</button>
         </span>
-        <span>Grid: <strong id="grid-label">32 × 32</strong></span>
-        <span>Background: <strong id="footer-bg-label">White</strong></span>
+        <span class="info-extra">Grid: <strong id="grid-label">32 × 32</strong></span>
+        <span class="info-extra">Background: <strong id="footer-bg-label">White</strong></span>
         <span id="footer-frame-wrap" hidden>Frame: <strong id="footer-frame-label">1 / 1</strong></span>
-        <span title="Your drawing is autosaved in this browser">Storage: <strong id="autosave-status" class="autosave-status">Saved</strong></span>
+        <span class="info-extra" title="Your drawing is autosaved in this browser">Storage: <strong id="autosave-status" class="autosave-status">Saved</strong></span>
         <button id="shortcuts-btn" type="button" class="zoom-fit-btn shortcuts-btn" title="Keyboard shortcuts" aria-label="Show keyboard shortcuts">?</button>
         <span class="shortcuts-line">Shortcuts: <strong>B</strong> Pencil • <strong>P</strong> Brush • <strong>E</strong> Eraser • <strong>G</strong> Fill • <strong>I</strong> Eyedropper • <strong>Esc</strong> Cancel</span>
       </div>
@@ -2956,6 +3204,95 @@
     </div>
   </div>
 
+  <!-- Settings Dialog (light backdrop, no blur, so changes are visible on the canvas behind it) -->
+  <div id="settings-overlay" class="about-backdrop settings-backdrop" role="dialog" aria-modal="true" aria-labelledby="settings-modal-title" aria-hidden="true">
+    <div class="about-panel settings-panel">
+      <div class="about-header">
+        <h2 id="settings-modal-title">Settings</h2>
+        <button id="settings-close-btn" type="button" class="btn-ghost">Close</button>
+      </div>
+      <div class="settings-grid">
+        <section class="settings-section" aria-labelledby="settings-h-appearance">
+          <h3 id="settings-h-appearance" class="settings-heading">Appearance</h3>
+              <div class="field-row">
+                <label for="theme-select">Theme</label>
+                <select id="theme-select" class="select-control" aria-label="App theme">
+                  <option value="light" selected>Light</option>
+                  <option value="neutral">Neutral</option>
+                  <option value="dark">Dark</option>
+                </select>
+              </div>
+              <div class="field-row">
+                <label for="layout-select" title="Comfortable: roomy. Compact: tighter, for shorter screens like Chromebooks. Auto: compact when the window is under 800px tall">Layout</label>
+                <select id="layout-select" class="select-control" aria-label="Layout density">
+                  <option value="auto" selected>Auto</option>
+                  <option value="comfortable">Roomy</option>
+                  <option value="compact">Compact</option>
+                  <option value="ultra">Ultra-compact</option>
+                </select>
+              </div>
+              <div class="field-row">
+                <label for="canvas-align-select" title="Canvas position in the work area">Canvas position</label>
+                <select id="canvas-align-select" class="select-control" aria-label="Where the canvas sits in the work area">
+                  <option value="center" selected>Centered</option>
+                  <option value="left">Left</option>
+                </select>
+              </div>
+              <div class="field-row">
+                <label for="cursor-select">Cursor</label>
+                <select id="cursor-select" class="select-control" aria-label="Mouse cursor over the canvas">
+                  <option value="crosshair" selected>Crosshair</option>
+                  <option value="arrow">Arrow</option>
+                  <option value="icons">Tool icons</option>
+                  <option value="dot">Dot</option>
+                </select>
+              </div>
+        </section>
+        <section class="settings-section" aria-labelledby="settings-h-canvas">
+          <h3 id="settings-h-canvas" class="settings-heading">Canvas</h3>
+              <div class="toggle-row">
+                <label for="grid-toggle" class="toggle-label">Show Grid Lines</label>
+                <input id="grid-toggle" type="checkbox" checked class="toggle-checkbox" />
+              </div>
+              <div class="field-row">
+                <label for="grid-color-select">Grid line color</label>
+                <select id="grid-color-select" class="select-control" aria-label="Grid line color">
+                  <option value="auto" selected>Auto</option>
+                  <option value="#FFFFFF">Light</option>
+                  <option value="#000000">Dark</option>
+                  <option value="custom">Custom…</option>
+                </select>
+                <input id="grid-color-input" type="color" value="#ff00ff" class="custom-color-input" aria-label="Custom grid line color" title="Custom grid line color" hidden />
+              </div>
+              <div class="toggle-row">
+                <label for="preview-toggle" class="toggle-label">Preview Modified Pixels</label>
+                <input id="preview-toggle" type="checkbox" checked class="toggle-checkbox" />
+              </div>
+        </section>
+        <section class="settings-section" aria-labelledby="settings-h-colors">
+          <h3 id="settings-h-colors" class="settings-heading">Colors</h3>
+              <div class="field-row">
+                <label for="custom-mode-select" title="How new colors fill the 4th (custom) palette row">Custom color row</label>
+                <select id="custom-mode-select" class="select-control" aria-label="How new colors fill the custom colors row">
+                  <option value="replace" selected>Replace</option>
+                  <option value="recent">Shift</option>
+                </select>
+              </div>
+              <p class="helper-note" id="custom-mode-note">A new color replaces the custom slot you have selected (or fills an empty slot).</p>
+        </section>
+        <section class="settings-section" aria-labelledby="settings-h-messages">
+          <h3 id="settings-h-messages" class="settings-heading">Messages</h3>
+              <div class="toggle-row">
+                <label for="notify-toggle" class="toggle-label">Show Notifications</label>
+                <input id="notify-toggle" type="checkbox" checked class="toggle-checkbox" />
+              </div>
+              <p class="helper-note">Warnings (like "Confirm Clear?") always show.</p>
+        </section>
+      </div>
+      <p class="helper-note settings-footnote">Changes apply right away and are remembered in this browser.</p>
+    </div>
+  </div>
+
   <!-- Keyboard Shortcuts Dialog -->
   <div id="shortcuts-overlay" class="about-backdrop" role="dialog" aria-modal="true" aria-labelledby="shortcuts-modal-title" aria-hidden="true">
     <div class="about-panel">
@@ -2963,6 +3300,7 @@
         <h2 id="shortcuts-modal-title">Keyboard Shortcuts</h2>
         <button id="shortcuts-close-btn" type="button" class="btn-ghost">Close</button>
       </div>
+      <p id="shortcuts-status" class="helper-note shortcuts-status"></p>
       <table class="shortcuts-table">
         <tbody>
           <tr><td><kbd>B</kbd></td><td>Pencil</td></tr>
@@ -3179,6 +3517,8 @@
         text: document.getElementById('tool-text'),
         cutmove: document.getElementById('tool-cutmove'),
         crop: document.getElementById('tool-crop'),
+        resize: document.getElementById('tool-resize'),
+        transform: document.getElementById('tool-transform'),
         eyedropper: document.getElementById('tool-eyedropper'),
         blur: document.getElementById('tool-blur')
       };
@@ -3188,7 +3528,9 @@
         shape: document.getElementById('panel-shape'),
         text: document.getElementById('panel-text'),
         cutmove: document.getElementById('panel-cutmove'),
-        crop: document.getElementById('panel-crop')
+        crop: document.getElementById('panel-crop'),
+        resize: document.getElementById('panel-resize'),
+        transform: document.getElementById('panel-transform')
       };
 
       const brushPanelTitle = document.getElementById('brush-panel-title');
@@ -3267,6 +3609,7 @@
       const undoBtn = document.getElementById('undo-btn');
       const redoBtn = document.getElementById('redo-btn');
       const clearBtn = document.getElementById('clear-btn');
+      const clearBtnLabel = document.getElementById('clear-btn-label');
 
       const statusBanner = document.getElementById('status-banner');
       const statusMessage = document.getElementById('status-message');
@@ -3289,7 +3632,7 @@
       const gridColorInput = document.getElementById('grid-color-input');
       const settingsToggleBtn = document.getElementById('settings-toggle-btn');
       const animationToggleBtn = document.getElementById('animation-toggle-btn');
-      const panelSettings = document.getElementById('panel-settings');
+      const panelSettings = document.getElementById('settings-overlay');
       const timelinePanel = document.getElementById('timeline-panel');
       const colorsBasicBtn = document.getElementById('colors-basic-btn');
       const colorsAdvancedBtn = document.getElementById('colors-advanced-btn');
@@ -3312,16 +3655,32 @@
       const shortcutsOverlay = document.getElementById('shortcuts-overlay');
       const COMPACT_AUTO_HEIGHT = 800; // Auto layout goes compact below this window height
 
-      function isCompactLayout() {
+      /**
+       * Effective layout density. Auto: Ultra-compact for half-screen/snapped or very short
+       * windows (but not phone-narrow ones, which stack), Compact under 800px tall, else Roomy.
+       */
+      function effectiveDensity() {
         const d = state.ui.layoutDensity;
-        return d === 'compact' || (d === 'auto' && window.innerHeight < COMPACT_AUTO_HEIGHT);
+        if (d !== 'auto') return d;
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        if (w >= 560 && (w < 900 || h < 600)) return 'ultra';
+        if (h < COMPACT_AUTO_HEIGHT || w < 560) return 'compact';
+        return 'comfortable';
       }
 
-      /** Applies compact/roomy styling; re-fits the canvas if the user is on Fit zoom. */
+      function isCompactLayout() {
+        return effectiveDensity() !== 'comfortable';
+      }
+
+      /** Applies roomy/compact/ultra styling; re-fits the canvas if the user is on Fit zoom. */
       function applyLayoutDensity() {
-        const compact = isCompactLayout();
-        if (document.body.classList.contains('compact') === compact) return;
-        document.body.classList.toggle('compact', compact);
+        const density = effectiveDensity();
+        const compact = density !== 'comfortable';
+        const ultra = density === 'ultra';
+        if (document.body.classList.contains('compact') === compact && document.body.classList.contains('ultra') === ultra) return;
+        document.body.classList.toggle('compact', compact); // Ultra builds on the Compact rules
+        document.body.classList.toggle('ultra', ultra);
         if (isInitialized) window.requestAnimationFrame(refitIfFitting);
       }
 
@@ -4740,7 +5099,8 @@
 
       function cancelClearConfirmation() {
         state.pendingClearConfirm = false;
-        clearBtn.textContent = 'Clear Canvas';
+        clearBtnLabel.textContent = 'Clear Canvas';
+        clearBtn.classList.remove('is-confirming');
       }
 
       function syncPresetSelectToDimensions(w, h) {
@@ -6267,7 +6627,7 @@
               .slice(0, CUSTOM_SLOTS)
               .map((c) => (typeof c === 'string' && /^#[0-9A-Fa-f]{6}$/.test(c) ? c.toUpperCase() : null));
           }
-          if (['auto', 'comfortable', 'compact'].indexOf(parsed.layoutDensity) !== -1) {
+          if (['auto', 'comfortable', 'compact', 'ultra'].indexOf(parsed.layoutDensity) !== -1) {
             state.ui.layoutDensity = parsed.layoutDensity;
           }
           if (parsed.canvasAlign === 'center' || parsed.canvasAlign === 'left') {
@@ -6300,7 +6660,8 @@
       function applyUiState() {
         const ui = state.ui;
         settingsToggleBtn.setAttribute('aria-pressed', String(ui.settingsOpen));
-        panelSettings.hidden = !ui.settingsOpen;
+        panelSettings.classList.toggle('open', ui.settingsOpen);
+        panelSettings.setAttribute('aria-hidden', String(!ui.settingsOpen));
         notifyToggle.checked = ui.notifications;
         customModeSelect.value = ui.customColorMode;
         cursorSelect.value = ui.cursorStyle;
@@ -6341,10 +6702,8 @@
         panels.text.hidden = state.tool !== 'text';
         panels.cutmove.hidden = state.tool !== 'cutmove';
         panels.crop.hidden = state.tool !== 'crop';
-        if (state.ui.settingsOpen) {
-          // Settings takes over the options area; the tool stays selected for drawing
-          Object.keys(panels).forEach((key) => { panels[key].hidden = true; });
-        }
+        panels.resize.hidden = state.tool !== 'resize';
+        panels.transform.hidden = state.tool !== 'transform';
 
         // The size slider is shared by brush, blur and eraser; show the active tool's size
         const activeSize = state.tool === 'eraser' ? state.eraserSize : state.brushSize;
@@ -6419,7 +6778,7 @@
         canvas.classList.remove('cursor-eraser', 'cursor-eyedropper', 'cursor-fill', 'cursor-move', 'cursor-text');
         canvas.style.cursor = '';
         const mode = state.ui.cursorStyle;
-        if (mode === 'arrow') {
+        if (mode === 'arrow' || state.tool === 'resize' || state.tool === 'transform') {
           canvas.style.cursor = 'default';
           return;
         }
@@ -6530,11 +6889,6 @@
           commitCutSelection();
         }
         cancelClearConfirmation();
-        if (state.ui.settingsOpen) {
-          // Picking a tool (even the current one) closes Settings and shows that tool's options
-          state.ui.settingsOpen = false;
-          applyUiState();
-        }
         state.tool = nextTool;
         Object.keys(toolButtons).forEach((key) => {
           toolButtons[key].setAttribute('aria-pressed', String(key === nextTool));
@@ -7133,6 +7487,12 @@
         state.lastCellIndex = idxOf(cell.x, cell.y, state.gridWidth);
         state.strokeSnapshotTaken = false;
 
+        if (state.tool === 'resize' || state.tool === 'transform') {
+          // These tools work from their panels; clicking the canvas does nothing
+          state.isPointerDown = false;
+          cachedCanvasRect = null;
+          return;
+        }
         const needsEditableLayer = state.tool !== 'eyedropper' && state.tool !== 'crop';
         if (needsEditableLayer && !isActiveLayerEditable()) {
           state.isPointerDown = false;
@@ -7533,8 +7893,25 @@
         state.resampleMethod = resampleSelect.value;
       });
 
+      function openSettings() {
+        cancelClearConfirmation();
+        setUiPref('settingsOpen', true);
+        document.getElementById('settings-close-btn').focus();
+      }
+
+      function closeSettings() {
+        setUiPref('settingsOpen', false);
+        settingsToggleBtn.focus();
+      }
+
       settingsToggleBtn.addEventListener('click', function () {
-        setUiPref('settingsOpen', !state.ui.settingsOpen);
+        if (state.ui.settingsOpen) closeSettings();
+        else openSettings();
+      });
+      document.getElementById('settings-close-btn').addEventListener('click', closeSettings);
+      document.getElementById('tool-settings-btn').addEventListener('click', openSettings);
+      panelSettings.addEventListener('click', function (evt) {
+        if (evt.target === panelSettings) closeSettings();
       });
 
       animationToggleBtn.addEventListener('click', function () {
@@ -7646,6 +8023,10 @@
         shortcutsOverlay.setAttribute('aria-hidden', 'true');
       }
       document.getElementById('shortcuts-btn').addEventListener('click', function () {
+        // Ultra-compact hides these from the info bar, so show them here
+        document.getElementById('shortcuts-status').textContent =
+          'Grid: ' + gridLabel.textContent + '  •  Background: ' + footerBgLabel.textContent +
+          '  •  Storage: ' + document.getElementById('autosave-status').textContent;
         shortcutsOverlay.classList.add('open');
         shortcutsOverlay.setAttribute('aria-hidden', 'false');
         document.getElementById('shortcuts-close-btn').focus();
@@ -7720,7 +8101,8 @@
 
         if (!state.pendingClearConfirm) {
           state.pendingClearConfirm = true;
-          clearBtn.textContent = 'Confirm Clear?';
+          clearBtnLabel.textContent = 'Confirm Clear?';
+          clearBtn.classList.add('is-confirming');
           showStatus('Click "Confirm Clear?" to erase ' + activeLayer.name + ' (you can still Undo).', 'warn');
           return;
         }
@@ -8163,6 +8545,10 @@
           closeNewDialog();
           return;
         }
+        if (evt.key === 'Escape' && state.ui.settingsOpen) {
+          closeSettings();
+          return;
+        }
         if (evt.key === 'Escape' && shortcutsOverlay.classList.contains('open')) {
           closeShortcuts();
           return;
@@ -8215,9 +8601,9 @@
       });
 
       window.addEventListener('resize', function () {
-        const before = document.body.classList.contains('compact');
+        const before = document.body.className;
         applyLayoutDensity();
-        if (before === document.body.classList.contains('compact')) refitIfFitting();
+        if (before === document.body.className) refitIfFitting();
       });
 
       // Flush any pending autosave immediately if the user refreshes or closes the tab
