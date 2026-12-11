@@ -114,7 +114,6 @@
     }
 
     .topbar-inner {
-      max-width: 1280px;
       margin: 0 auto;
       display: flex;
       flex-wrap: wrap;
@@ -267,7 +266,6 @@
     .workspace {
       flex: 1;
       width: 100%;
-      max-width: 1280px;
       margin: 0 auto;
       padding: 16px;
       display: flex;
@@ -275,7 +273,7 @@
       gap: 18px;
     }
 
-    @media (min-width: 980px) {
+    @media (min-width: 720px) {
       .workspace {
         flex-direction: row;
         align-items: flex-start;
@@ -297,9 +295,24 @@
       flex-shrink: 0;
     }
 
-    @media (min-width: 980px) {
+    @media (min-width: 720px) {
       .sidebar {
         width: 224px;
+      }
+    }
+
+    /* Narrow windows: lay sidebar sections out in columns instead of one tall stretched strip */
+    @media (max-width: 719px) {
+      .sidebar {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+        gap: 14px 18px;
+        align-items: start;
+      }
+
+      .sidebar .section-box {
+        border-top: none;
+        padding-top: 0;
       }
     }
 
@@ -324,7 +337,7 @@
 
     .tools-grid {
       display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(40px, 1fr));
       gap: 6px;
     }
 
@@ -334,8 +347,7 @@
       align-items: center;
       justify-content: center;
       width: 100%;
-      aspect-ratio: 1 / 1;
-      min-height: 38px;
+      height: 40px;
       padding: 0;
       border-radius: var(--radius-sm);
       border: 1px solid var(--border-subtle);
@@ -351,6 +363,141 @@
     }
 
     .tool-btn[aria-pressed="true"] {
+      border-color: var(--accent);
+      background-color: var(--accent-soft);
+      color: var(--accent-text);
+    }
+
+    /* Elements with display:flex/grid otherwise ignore the hidden attribute */
+    [hidden] {
+      display: none !important;
+    }
+
+    /* Tool option panels (brush, shape, text, cut/move, crop) */
+    .options-panel {
+      margin-top: 10px;
+      padding: 10px;
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .options-panel-title {
+      margin: 0;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .field-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .field-row > label {
+      flex-shrink: 0;
+    }
+
+    .field-row .select-control {
+      flex: 1;
+      min-width: 0;
+      font-size: 0.8125rem;
+      padding: 5px 8px;
+      min-height: 32px;
+    }
+
+    .range-wrap {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .range-input {
+      flex: 1;
+      min-width: 0;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .mono-badge {
+      font-family: var(--font-mono);
+      font-size: 0.6875rem;
+      font-weight: 700;
+      color: var(--accent-text);
+      background-color: var(--accent-soft);
+      padding: 2px 6px;
+      border-radius: 6px;
+      min-width: 36px;
+      text-align: center;
+      flex-shrink: 0;
+    }
+
+    .helper-note {
+      margin: 0;
+      font-size: 0.6875rem;
+      line-height: 1.4;
+      color: var(--text-muted);
+    }
+
+    .style-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+
+    .style-pill-btn {
+      font-family: var(--font-sans);
+      flex: 1 1 auto;
+      padding: 4px 8px;
+      min-height: 28px;
+      border-radius: 6px;
+      border: 1px solid var(--border-strong);
+      background-color: var(--bg-surface);
+      color: var(--text-secondary);
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .style-pill-btn[aria-pressed="true"] {
+      border-color: var(--accent);
+      background-color: var(--accent-soft);
+      color: var(--accent-text);
+    }
+
+    .action-row {
+      display: flex;
+      gap: 6px;
+    }
+
+    .btn-mini {
+      font-family: var(--font-sans);
+      flex: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 6px 10px;
+      min-height: 32px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background-color: var(--bg-surface);
+      color: var(--text-secondary);
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-mini:hover:not(:disabled) {
       border-color: var(--accent);
       background-color: var(--accent-soft);
       color: var(--accent-text);
@@ -412,14 +559,13 @@
 
     .palette-grid {
       display: grid;
-      grid-template-columns: repeat(6, minmax(0, 1fr));
-      gap: 7px;
+      grid-template-columns: repeat(auto-fill, minmax(26px, 1fr));
+      gap: 6px;
     }
 
     .swatch-btn {
       width: 100%;
-      aspect-ratio: 1 / 1;
-      min-height: 30px;
+      height: 28px;
       border-radius: var(--radius-sm);
       border: 1px solid var(--border-strong);
       cursor: pointer;
@@ -719,18 +865,15 @@
       border: 1px solid var(--border-subtle);
       border-radius: var(--radius-md);
       padding: 20px;
-      display: block;
+      display: flex;
+      min-height: min(320px, 75vh);
     }
 
     .canvas-stage-box {
       position: relative;
       width: fit-content;
-      margin: 0 auto;
+      margin: auto;
       flex-shrink: 0;
-    }
-
-    .viewport-scroll.is-scrolled > .canvas-stage-box {
-      margin: 0;
     }
 
     /* 8 MS Paint-style always-available canvas crop/expand handles */
@@ -3986,11 +4129,6 @@
           canvas.width = Math.max(1, Math.round(cssW * dpr));
           canvas.height = Math.max(1, Math.round(cssH * dpr));
           ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-
-          const scrollRect = viewportScroll.getBoundingClientRect();
-          // Account for vertical and horizontal scroll area padding plus the 4px frame border
-          const overflows = (cssW + 4) > (scrollRect.width - 44) || (cssH + 4) > (scrollRect.height - 44);
-          viewportScroll.classList.toggle('is-scrolled', overflows);
 
           renderCanvas();
         } catch (_err) {
