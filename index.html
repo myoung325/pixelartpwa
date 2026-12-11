@@ -3076,7 +3076,9 @@
 
       // Offscreen 1:1 pixel buffer so committed pixels blit in a single GPU drawImage call
       const bufferCanvas = document.createElement('canvas');
-      const bufferCtx = bufferCanvas.getContext('2d', { alpha: true });
+      // willReadFrequently: Auto grid color reads these pixels back on redraws, so keep this small
+      // (at most 128x128) buffer in CPU memory instead of forcing a GPU readback each time
+      const bufferCtx = bufferCanvas.getContext('2d', { alpha: true, willReadFrequently: true });
 
       // Offscreen 1:1 buffer for onion-skin preview of the previous animation frame
       const onionCanvas = document.createElement('canvas');
