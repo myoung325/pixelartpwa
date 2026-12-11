@@ -26,23 +26,31 @@ No download or account is needed. Install it straight from the browser:
 * **Pencil (`B`):** Crisp 1px pixel placement.
 * **Circular Paint Brush (`P`):** Adjustable circular pixel brush (1–12px) with live grid preview.
 * **Blur Brush (`U`):** Softens colors with adjustable size, strength (10–100%), and optional alpha-blended edges.
-* **Eraser (`E`):** Transparent pixel erasing (also accessible anytime via **Right-Click**).
+* **Eraser (`E`):** Adjustable size from a single 1px pixel up to a 12px round eraser, with live grid preview (also accessible anytime via **Right-Click**).
 * **Fill Bucket (`G`):** Contiguous flood fill.
 * **Shapes & Lines:** Bresenham Line, Rectangle, and Ellipse tools with **Outline**, **Filled**, and **Filled + Outline** styles plus adjustable thickness (1–6px).
 * **Pixel Text Tool:** Stamp crisp pixel text using system Sans-Serif, Serif, Monospace, or Display fonts (8–48px) with Bold, Italic, Underline, and Strikethrough toggles.
-* **Cut & Move Selection:** Drag to cut a rectangular region, drag to reposition it, and press **Enter** to place (or **Esc** to cancel).
-* **Crop & Live Canvas Handles:** Dedicated Crop tool plus 8 always-available outer edge/corner handles to crop or expand the canvas on the fly.
+* **Cut & Move Selection:** Drag to cut a rectangular region, drag to reposition it, rotate or flip just that selection, and press **Enter** to place (or **Esc** to cancel).
+* **Crop, Resize, Rotate & Flip Tool:** Drag a crop box, resize/resample the whole drawing to exact dimensions, or rotate (90° left/right, 180°) and flip (horizontal/vertical) every layer and frame, all from one tool panel. Eight always-available outer edge/corner handles also crop or expand the canvas on the fly.
 * **Eyedropper (`I`):** Sample any visible color directly from the canvas.
+
+### Colors
+* **Basic palette:** 18 curated high-contrast classroom colors plus a custom color picker.
+* **Advanced mode:** Flip the Colors section to **Advanced** to get rows of darker/lighter and duller/more vivid shades of the selected color, plus a hue slider. Picking a shade keeps the base color, so you can explore without the rows drifting.
 
 ### Layers & Animation
 * **Multi-Layer Support:** Up to 12 layers per frame with visibility toggles, per-layer opacity (0–100%), inline renaming, drag-and-drop reordering, duplication, and Merge Down.
-* **Animation Timeline:** Create up to 24 animation frames with Play/Pause preview, adjustable playback speed (1–24 FPS), **Onion Skin** overlay, drag-and-drop frame reordering, and one-click horizontal **Sprite Sheet PNG** export.
+* **Animation Timeline:** Toggle the **Animation** button under Tools to show or hide the timeline. Create up to 24 animation frames with Play/Pause preview, adjustable playback speed (1–24 FPS), **Onion Skin** overlay, drag-and-drop frame reordering, and one-click horizontal **Sprite Sheet PNG** export.
 
 ### Canvas, Import & Export
-* **Flexible Grid Sizes:** Quick presets (`16×16`, `24×24`, `32×32`, `48×48`, `64×64`) or custom dimensions from `4×4` up to `128×128`.
-* **Canvas Background:** Start on **White** (default), **Black**, a **Custom** color, or **Transparent**. The background sits beneath every layer and frame, so onion skinning and the eraser work naturally, and it is included in PNG and sprite sheet exports unless set to Transparent.
+* **Flexible Grid Sizes:** Quick presets (`16×16`, `24×24`, `32×32`, `48×48`, `64×64`) or custom dimensions from `4×4` up to `128×128`, both in the Crop & Resize tool panel.
+* **Canvas Background:** Set from the Colors section: start on **White** (default), **Black**, a **Custom** color, or **Transparent**. The background sits beneath every layer and frame, so onion skinning and the eraser work naturally, and it is included in PNG and sprite sheet exports unless set to Transparent.
 * **Resampling Methods:** Resize artwork using **Nearest Neighbor**, **Linear (Bilinear)**, or **Cubic (Bicubic)** interpolation.
-* **Viewport & Themes:** `1×` to `8×` zoom with scrollable stage, toggleable grid lines, hover pixel-target preview, Light/Dark themes, and 40-step Undo/Redo history.
+* **Viewport & History:** `1×` to `8×` zoom controls in the info bar above the canvas with a scrollable stage, plus Undo, Redo, and two-step Clear Canvas buttons in the top bar (40-step history).
+* **Settings Panel:** The **Settings** button under Tools opens in place of the current tool's options (the tool stays selected) and holds the Light/Dark theme, grid lines, grid line color, hover pixel-target preview, and notification toggles.
+* **Notifications:** Brief messages float at the bottom of the window and fade on their own without moving the canvas. Informational messages can be turned off in Settings; warnings always show.
+* **Grid Line Color:** **Auto** (default) picks a dark or light line for every cell edge based on the pixels on either side, so the grid stays visible on black backgrounds and dark artwork. **Light**, **Dark**, or a **Custom** color are also available.
+* **Remembered Layout:** Which panels are open (Settings, Animation, Layers, Basic/Advanced colors) is remembered between visits.
 * **PNG Import & Export:** Export crisp upscaled PNGs (**Download PNG**) or reload saved artwork (**Load PNG**)—automatically detecting native grids and integer-upscaled exports.
 * **Local Autosave:** Work and preferences are automatically saved to `localStorage` so drawings survive accidental refreshes.
 
