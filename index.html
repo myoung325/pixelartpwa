@@ -2676,6 +2676,7 @@
             <button id="frame-dup-btn" type="button" class="timeline-btn" title="Duplicate current frame">Dup</button>
             <button id="frame-del-btn" type="button" class="timeline-btn" title="Delete current frame" disabled>Del</button>
             <button id="export-sheet-btn" type="button" class="timeline-btn" title="Download all frames as a horizontal sprite sheet PNG">Sprite PNG</button>
+            <button id="export-apng-btn" type="button" class="timeline-btn timeline-btn-play" title="Download the animation as a looping Animated PNG (lossless, keeps transparency; plays in web browsers)">Animated PNG</button>
           </div>
         </div>
         <div id="frames-strip" class="frames-strip" role="listbox" aria-label="Animation frames"></div>
@@ -2994,6 +2995,7 @@
       const frameDupBtn = document.getElementById('frame-dup-btn');
       const frameDelBtn = document.getElementById('frame-del-btn');
       const exportSheetBtn = document.getElementById('export-sheet-btn');
+      const exportApngBtn = document.getElementById('export-apng-btn');
       const framesStripEl = document.getElementById('frames-strip');
 
       const widthInput = document.getElementById('grid-width-input');
@@ -3778,6 +3780,7 @@
         frameAddBtn.disabled = state.frames.length >= MAX_FRAMES;
         frameDupBtn.disabled = state.frames.length >= MAX_FRAMES;
         frameDelBtn.disabled = state.frames.length <= 1;
+        exportApngBtn.disabled = state.frames.length <= 1;
         animPlayBtn.disabled = state.frames.length <= 1;
         animFpsRange.value = String(state.fps);
         animFpsReadout.textContent = String(state.fps);
@@ -3933,6 +3936,152 @@
         renderCanvas();
         scheduleAutosave();
         showStatus('Deleted Frame ' + removedNum + '.', 'info');
+      }
+
+      // ===== Animated PNG (APNG) export =====
+      // Each frame is encoded by the browser as a normal PNG; the frames' compressed image data
+      // is then re-wrapped into one APNG (acTL + fcTL/fdAT chunks). Lossless, full alpha, loops forever.
+      const CRC_TABLE = (() => {
+        const t = new Uint32Array(256);
+        for (let n = 0; n < 256; n++) {
+          let c = n;
+          for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
+          t[n] = c >>> 0;
+        }
+        return t;
+      })();
+
+      function crc32(bytes) {
+        let c = 0xffffffff;
+        for (let i = 0; i < bytes.length; i++) c = CRC_TABLE[(c ^ bytes[i]) & 0xff] ^ (c >>> 8);
+        return (c ^ 0xffffffff) >>> 0;
+      }
+
+      function pngChunk(type, data) {
+        const out = new Uint8Array(12 + data.length);
+        const view = new DataView(out.buffer);
+        view.setUint32(0, data.length);
+        for (let i = 0; i < 4; i++) out[4 + i] = type.charCodeAt(i);
+        out.set(data, 8);
+        view.setUint32(8 + data.length, crc32(out.subarray(4, 8 + data.length)));
+        return out;
+      }
+
+      /** Splits a PNG file into { ihdr, idats[] } (chunk payloads only). */
+      function parsePngChunks(bytes) {
+        const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+        let pos = 8;
+        let ihdr = null;
+        const idats = [];
+        while (pos + 8 <= bytes.length) {
+          const len = view.getUint32(pos);
+          const type = String.fromCharCode(bytes[pos + 4], bytes[pos + 5], bytes[pos + 6], bytes[pos + 7]);
+          const data = bytes.subarray(pos + 8, pos + 8 + len);
+          if (type === 'IHDR') ihdr = data;
+          else if (type === 'IDAT') idats.push(data);
+          else if (type === 'IEND') break;
+          pos += 12 + len;
+        }
+        return { ihdr, idats };
+      }
+
+      function canvasToPngBytes(c) {
+        return new Promise((resolve, reject) => {
+          c.toBlob((blob) => {
+            if (!blob) { reject(new Error('PNG encode failed')); return; }
+            blob.arrayBuffer().then((buf) => resolve(new Uint8Array(buf)), reject);
+          }, 'image/png');
+        });
+      }
+
+      async function exportAnimatedPng() {
+        if (state.frames.length < 2) {
+          showStatus('Add at least 2 frames to make an animation.', 'info');
+          return;
+        }
+        try {
+          if (state.cutSelection && state.cutSelection.floating) {
+            commitCutSelection();
+          }
+          stopPlayback();
+          const w = state.gridWidth;
+          const h = state.gridHeight;
+          const scale = Math.max(1, Math.min(16, Math.floor(512 / Math.max(w, h))));
+          const outW = w * scale;
+          const outH = h * scale;
+
+          const frameCanvas = document.createElement('canvas');
+          frameCanvas.width = w;
+          frameCanvas.height = h;
+          const fctx = frameCanvas.getContext('2d', { alpha: true });
+          const outCanvas = document.createElement('canvas');
+          outCanvas.width = outW;
+          outCanvas.height = outH;
+          const octx = outCanvas.getContext('2d', { alpha: true });
+          octx.imageSmoothingEnabled = false;
+
+          const encoded = [];
+          for (let f = 0; f < state.frames.length; f++) {
+            drawLayersToContext(fctx, state.frames[f].layers, w, h);
+            octx.clearRect(0, 0, outW, outH);
+            fillBackground(octx, 0, 0, outW, outH);
+            octx.drawImage(frameCanvas, 0, 0, outW, outH);
+            encoded.push(parsePngChunks(await canvasToPngBytes(outCanvas)));
+          }
+
+          // All frames must share one pixel format (bit depth, color type, etc.)
+          const fmt = (ihdr) => Array.from(ihdr.subarray(8, 13)).join(',');
+          let base = encoded[0].ihdr;
+          if (encoded.some((e) => !e.ihdr || fmt(e.ihdr) !== fmt(base))) {
+            throw new Error('Frames encoded with different PNG formats');
+          }
+
+          const parts = [new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), pngChunk('IHDR', base)];
+          const actl = new Uint8Array(8);
+          new DataView(actl.buffer).setUint32(0, encoded.length); // num_frames
+          // num_plays = 0 -> loop forever
+          parts.push(pngChunk('acTL', actl));
+
+          let seq = 0;
+          encoded.forEach((frame, i) => {
+            const fctl = new Uint8Array(26);
+            const v = new DataView(fctl.buffer);
+            v.setUint32(0, seq++);
+            v.setUint32(4, outW);
+            v.setUint32(8, outH);
+            v.setUint32(12, 0); // x offset
+            v.setUint32(16, 0); // y offset
+            v.setUint16(20, 1); // delay numerator
+            v.setUint16(22, state.fps); // delay denominator -> 1/fps seconds per frame
+            fctl[24] = 0; // dispose: none (each frame is a full replacement)
+            fctl[25] = 0; // blend: source (transparent pixels replace, never stack)
+            parts.push(pngChunk('fcTL', fctl));
+            frame.idats.forEach((data) => {
+              if (i === 0) {
+                parts.push(pngChunk('IDAT', data));
+              } else {
+                const fd = new Uint8Array(4 + data.length);
+                new DataView(fd.buffer).setUint32(0, seq++);
+                fd.set(data, 4);
+                parts.push(pngChunk('fdAT', fd));
+              }
+            });
+          });
+          parts.push(pngChunk('IEND', new Uint8Array(0)));
+
+          const blob = new Blob(parts, { type: 'image/png' });
+          const url = URL.createObjectURL(blob);
+          const link = document.createElement('a');
+          link.download = fileBaseName() + '-animation.png';
+          link.href = url;
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+          setTimeout(() => URL.revokeObjectURL(url), 2000);
+          showStatus('Downloaded Animated PNG: ' + encoded.length + ' frames at ' + state.fps + ' FPS (' + outW + ' × ' + outH + ' px).', 'success');
+        } catch (_err) {
+          showStatus('Could not create the Animated PNG.', 'warn');
+        }
       }
 
       function exportSpriteSheetPng() {
@@ -7001,6 +7150,7 @@
       frameDupBtn.addEventListener('click', duplicateActiveFrame);
       frameDelBtn.addEventListener('click', deleteActiveFrame);
       exportSheetBtn.addEventListener('click', exportSpriteSheetPng);
+      exportApngBtn.addEventListener('click', exportAnimatedPng);
 
       animFpsRange.addEventListener('input', function () {
         state.fps = Math.max(1, Math.min(24, parseInt(animFpsRange.value, 10) || 6));

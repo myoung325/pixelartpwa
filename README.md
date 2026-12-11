@@ -41,7 +41,7 @@ No download or account is needed. Install it straight from the browser:
 
 ### Layers & Animation
 * **Multi-Layer Support:** Up to 12 layers per frame with visibility toggles, per-layer opacity (0–100%), inline renaming, drag-and-drop reordering, duplication, and Merge Down.
-* **Animation Timeline:** Toggle the **Animation** button under Tools to show or hide the timeline. Create up to 24 animation frames with Play/Pause preview, adjustable playback speed (1–24 FPS), **Onion Skin** overlay, drag-and-drop frame reordering, and one-click horizontal **Sprite Sheet PNG** export.
+* **Animation Timeline:** Toggle the **Animation** button under Tools to show or hide the timeline. Create up to 24 animation frames with Play/Pause preview, adjustable playback speed (1–24 FPS), **Onion Skin** overlay, drag-and-drop frame reordering, one-click horizontal **Sprite Sheet PNG** export, and **Animated PNG** (APNG) export: a lossless, looping animation that keeps full transparency and plays in any modern web browser. (Google Slides and PowerPoint show only its first frame; convert with a tool like ffmpeg if needed.)
 
 ### Projects (`.pixart` files)
 * **Project name:** The name box at the top (left of Undo) names saved projects (`My Robot.pixart`), downloaded PNGs (`My Robot.png`), and sprite sheets, and shows in the window title. It's saved inside the project and restored when you reopen it.
