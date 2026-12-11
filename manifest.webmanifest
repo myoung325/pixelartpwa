@@ -1,0 +1,20 @@
+{
+"name": "Pixel Art PWA",
+"short_name": "Pixel Art",
+"description": "Installable, offline-ready pixel art studio with layers, animation frames, and PNG export.",
+"start_url": "./index.html",
+"scope": "./",
+"display": "standalone",
+"orientation": "any",
+"background_color": "#f1f5f9",
+"theme_color": "#4f46e5",
+"categories": ["graphics", "education", "utilities"],
+"icons": [
+{
+"src": "./icon.svg",
+"sizes": "any",
+"type": "image/svg+xml",
+"purpose": "any maskable"
+}
+]
+}
