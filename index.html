@@ -1291,6 +1291,11 @@
       flex-shrink: 0;
     }
 
+    /* Settings > Canvas Position > Left: canvas sits top-left, next to the tools */
+    .viewport-scroll.canvas-align-left > .canvas-stage-box {
+      margin: 0 auto auto 0;
+    }
+
     /* 8 MS Paint-style always-available canvas crop/expand handles */
     .canvas-handle {
       position: absolute;
@@ -2333,6 +2338,13 @@
             <input id="preview-toggle" type="checkbox" checked class="toggle-checkbox" />
           </div>
           <div class="field-row">
+            <label for="canvas-align-select" title="Canvas position in the work area">Position</label>
+            <select id="canvas-align-select" class="select-control" aria-label="Where the canvas sits in the work area">
+              <option value="center" selected>Centered</option>
+              <option value="left">Left</option>
+            </select>
+          </div>
+          <div class="field-row">
             <label for="cursor-select">Cursor</label>
             <select id="cursor-select" class="select-control" aria-label="Mouse cursor over the canvas">
               <option value="crosshair" selected>Crosshair</option>
@@ -2342,7 +2354,7 @@
             </select>
           </div>
           <div class="field-row">
-            <label for="custom-mode-select">Custom Colors</label>
+            <label for="custom-mode-select" title="How new colors fill the 4th (custom) palette row">Custom Row</label>
             <select id="custom-mode-select" class="select-control" aria-label="How new colors fill the custom colors row">
               <option value="replace" selected>Replace</option>
               <option value="recent">Shift</option>
@@ -2850,7 +2862,7 @@
         showTargetPreview: true,
         background: '#FFFFFF', // 'transparent' | '#RRGGBB' — drawn under all layers, never stored as pixels
         // Sidebar layout preferences (persisted separately from the drawing)
-        ui: { settingsOpen: false, animationOpen: false, layersOpen: true, colorsAdvanced: false, notifications: true, customColors: [], customColorMode: 'replace', cursorStyle: 'crosshair' },
+        ui: { settingsOpen: false, animationOpen: false, layersOpen: true, colorsAdvanced: false, notifications: true, customColors: [], customColorMode: 'replace', cursorStyle: 'crosshair', canvasAlign: 'center' },
         // Base color for the advanced shade explorer (HSL, so hue shifts don't drift)
         colorBase: { h: 0, s: 0, l: 0 },
 
@@ -3054,6 +3066,7 @@
       const notifyToggle = document.getElementById('notify-toggle');
       const customModeSelect = document.getElementById('custom-mode-select');
       const cursorSelect = document.getElementById('cursor-select');
+      const canvasAlignSelect = document.getElementById('canvas-align-select');
       const customModeNote = document.getElementById('custom-mode-note');
       let selectedCustomSlot = null; // index of the custom slot the active color came from
       let customSlotCursor = 0; // round-robin slot to overwrite when all slots are full
@@ -5988,6 +6001,9 @@
               .slice(0, CUSTOM_SLOTS)
               .map((c) => (typeof c === 'string' && /^#[0-9A-Fa-f]{6}$/.test(c) ? c.toUpperCase() : null));
           }
+          if (parsed.canvasAlign === 'center' || parsed.canvasAlign === 'left') {
+            state.ui.canvasAlign = parsed.canvasAlign;
+          }
           if (['crosshair', 'arrow', 'icons', 'dot'].indexOf(parsed.cursorStyle) !== -1) {
             state.ui.cursorStyle = parsed.cursorStyle;
           }
@@ -6019,6 +6035,8 @@
         notifyToggle.checked = ui.notifications;
         customModeSelect.value = ui.customColorMode;
         cursorSelect.value = ui.cursorStyle;
+        canvasAlignSelect.value = ui.canvasAlign;
+        viewportScroll.classList.toggle('canvas-align-left', ui.canvasAlign === 'left');
         customModeNote.textContent = ui.customColorMode === 'replace'
           ? 'A new color replaces the custom slot you have selected (or fills an empty slot).'
           : 'New colors are added on the left and older ones shift right.';
@@ -7330,6 +7348,10 @@
           if (btn.dataset.scope === 'selection') transformSelection(btn.dataset.transform);
           else transformImage(btn.dataset.transform);
         });
+      });
+
+      canvasAlignSelect.addEventListener('change', function () {
+        setUiPref('canvasAlign', canvasAlignSelect.value === 'left' ? 'left' : 'center');
       });
 
       cursorSelect.addEventListener('change', function () {
