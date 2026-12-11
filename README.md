@@ -4,6 +4,20 @@
 
 Developed by Mike Young for the **DeForest Area School District** using **Gemini** and **Claude**.
 
+**Use it now:** [https://myoung325.github.io/pixelartpwa/](https://myoung325.github.io/pixelartpwa/)
+
+---
+
+## Install the App
+
+No download or account is needed. Install it straight from the browser:
+
+1. Visit **[https://myoung325.github.io/pixelartpwa/](https://myoung325.github.io/pixelartpwa/)** in Chrome or Edge (including on Chromebooks).
+2. Click **Install App** in the top bar, or the install icon in the browser's address bar.
+3. Launch **Pixel Art PWA** from your app launcher, Start menu, or desktop like any other app. Once installed, it works offline.
+
+*On iPhone or iPad, open the link in Safari, tap **Share**, then **Add to Home Screen**.*
+
 ---
 
 ## Features
@@ -65,9 +79,9 @@ pixelartpwa/
 
 ---
 
-## Running Locally & Installing as a PWA
+## Running Locally
 
-Because **Pixel Art PWA** has zero build steps or external dependencies, you can run it directly from any static web server:
+To run your own copy, note that because **Pixel Art PWA** has zero build steps or external dependencies, you can run it directly from any static web server:
 
 1. Clone or download this repository:
    ```bash
@@ -83,9 +97,9 @@ Because **Pixel Art PWA** has zero build steps or external dependencies, you can
    npx serve .
    ```
 3. Open `http://localhost:8000` in your browser.
-4. Click **Install App** in the top bar (or use your browser's address bar install icon) to install it as a standalone offline app.
+4. Optionally click **Install App** in the top bar to install your local copy as a standalone offline app.
 
-*(You can also deploy the files directly to GitHub Pages or any static HTTPS host.)*
+*(You can also deploy the files to your own GitHub Pages site or any static HTTPS host.)*
 
 ---
 
