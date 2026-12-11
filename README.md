@@ -24,12 +24,14 @@ No download or account is needed. Install it straight from the browser:
 
 ### Drawing & Editing Tools
 * **Pencil (`B`):** Crisp 1px pixel placement.
-* **Circular Paint Brush (`P`):** Adjustable circular pixel brush (1–12px) with live grid preview.
+* **Circular Paint Brush (`P`):** Adjustable circular pixel brush (1–32px) with live grid preview.
 * **Blur Brush (`U`):** Softens colors with adjustable size, strength (10–100%), and optional alpha-blended edges.
-* **Eraser (`E`):** Adjustable size from a single 1px pixel up to a 12px round eraser, with live grid preview (also accessible anytime via **Right-Click**).
+* **Eraser (`E`):** Adjustable size from a single 1px pixel up to a 32px round eraser, with live grid preview (also accessible anytime via **Right-Click**).
 * **Fill Bucket (`G`):** Contiguous flood fill.
 * **Shapes & Lines:** Bresenham Line, Rectangle, and Ellipse tools with **Outline**, **Filled**, and **Filled + Outline** styles plus adjustable thickness (1–6px). Hold **Shift** while dragging for a perfect circle or square, or to snap lines to horizontal, vertical, or 45°.
+* **Arrows:** Check **Arrowhead** in the Line tool's options to draw arrows, with adjustable head size (2–16px), head angle (15–60°), and **Lines** (open V) or **Filled** (solid triangle) heads.
 * **Pixel Text Tool:** Stamp crisp pixel text using system Sans-Serif, Serif, Monospace, or Display fonts (8–48px) with Bold, Italic, Underline, and Strikethrough toggles.
+* **Copy & Paste:** `Ctrl+V` pastes an image from the clipboard (a screenshot, or a picture copied from a web page or another app) as a movable selection, shrinking it to fit if it's bigger than the canvas. `Ctrl+A` selects the whole layer; `Ctrl+C` / `Ctrl+X` copy or cut the selection, or with nothing selected `Ctrl+C` copies the whole picture, ready to paste into Google Docs, Slides, or any other app (enlarged with sharp pixels). Pasting the app's own copy back in restores the exact pixels.
 * **Cut & Move Selection:** Drag to cut a rectangular region, drag to reposition it, rotate or flip just that selection, and press **Enter** to place (or **Esc** to cancel).
 * **Crop Tool:** Drag a crop box (adjust its edges and corners), then **Apply Crop**. Eight always-available outer edge/corner handles also crop or expand the canvas on the fly.
 * **Resize Tool:** Size presets or exact dimensions, with Nearest, Bilinear, or Bicubic resampling. Applies to every layer and frame.
@@ -53,10 +55,10 @@ No download or account is needed. Install it straight from the browser:
 * **Double-click to open:** Once Pixel Art PWA is installed, `.pixart` files open straight into the app from the Files app or Google Drive.
 
 ### Canvas, Import & Export
-* **Flexible Grid Sizes:** New drawings start at `32×32`. Quick presets (`16×16`, `24×24`, `32×32`, `48×48`, `64×64`) or custom dimensions from `4×4` up to `128×128` are in the Resize tool.
+* **Flexible Grid Sizes:** New drawings start at `32×32`. Quick presets (`16×16` up to `512×512`) or custom dimensions from `4×4` up to `512×512` are in the Resize tool. Large images opened from a file are scaled to fit 256 px; pasted images shrink to fit the canvas.
 * **Canvas Background:** Set from the Colors section: start on **White** (default), **Black**, a **Custom** color, or **Transparent**. The background sits beneath every layer and frame, so onion skinning and the eraser work naturally, and it is included in PNG and sprite sheet exports unless set to Transparent.
 * **Resampling Methods:** Resize artwork using **Nearest Neighbor**, **Linear (Bilinear)**, or **Cubic (Bicubic)** interpolation.
-* **Viewport & History:** true-size zoom from `1×` (actual pixels) up to `64×` in the info bar above the canvas, with a **Fit** button that shows the whole canvas (applied automatically for new canvases, resizes, rotations, and loaded PNGs) and a scrollable stage, plus Undo, Redo, and two-step Clear Canvas buttons in the top bar (40-step history).
+* **Viewport & History:** true-size zoom from `0.5×` (half size, for viewing big canvases) and `1×` (actual pixels) up to `64×` (capped so the canvas stays at most 4,096 screen pixels across) in the info bar above the canvas, with a **Fit** button that shows the whole canvas (applied automatically for new canvases, resizes, rotations, and loaded PNGs) and a scrollable stage, plus Undo, Redo, and two-step Clear Canvas buttons in the top bar (up to 40 steps; very large drawings with many layers keep fewer steps so Chromebooks don't run out of memory).
 * **Settings:** The gear button in the top bar (or at the end of the toolbar) opens a Settings dialog (grouped into Appearance, Canvas, Colors, and Messages) over a light backdrop, so changes are visible on the canvas behind it as you make them. It holds the Light, Neutral (mid-gray), or Dark theme, **Layout** (**Auto**, **Roomy**, **Compact**, or **Ultra-compact**; Auto picks Compact on windows under 800px tall, such as Chromebooks, and Ultra-compact for half-screen/snapped windows or windows under 600px tall), grid lines, grid line color, hover pixel-target preview, new canvas size and background, canvas **Position** (**Centered** or **Left**, which keeps the canvas in the top-left corner next to the tools), cursor style (**Crosshair**, **Arrow**, Paint-style **Tool icons**, or a precise **Dot**), and notification toggles.
 * **Notifications:** Brief messages float at the bottom of the window and fade on their own without moving the canvas. Informational messages can be turned off in Settings; warnings always show.
 * **Grid Line Color:** **Auto** (default) picks a dark or light line for every cell edge based on the pixels on either side, so the grid stays visible on black backgrounds and dark artwork. **Light**, **Dark**, or a **Custom** color are also available.
@@ -64,7 +66,7 @@ No download or account is needed. Install it straight from the browser:
 * **Fits Chromebook screens:** In Compact layout the whole sidebar fits on a 1366×768 Chromebook, the info bar shrinks to one line (a **?** button lists the keyboard shortcuts), and the canvas gets about 20–45% more height. While zoom is on **Fit**, the canvas re-fits automatically when the timeline opens or closes, the layout changes, or the window is resized.
 * **Remembered Layout:** Which panels are open (Settings, Animation, Layers, Basic/Advanced colors) is remembered between visits.
 * **PNG Import & Export:** Export crisp upscaled PNGs (**Download PNG**) or open images with **Open**, which automatically detects native grids and integer-upscaled exports. PNGs are flattened; use **Save** to keep layers and frames.
-* **Local Autosave:** Work and preferences are automatically saved to `localStorage` so drawings survive accidental refreshes.
+* **Local Autosave:** Work is saved automatically in the browser so drawings survive refreshes and restarts. The drawing itself goes to IndexedDB in a compact form (room for big 512×512 animations); small settings go to `localStorage`. Older saves are upgraded automatically.
 
 ---
 
@@ -84,6 +86,9 @@ No download or account is needed. Install it straight from the browser:
 | `Ctrl/Cmd + Shift + S` | Save project as a new file |
 | `Ctrl/Cmd + O` | Open a project or image |
 | `Shift` + drag | Perfect circle (Ellipse), square (Rectangle), or 45°-snapped line (Line) |
+| `Ctrl/Cmd + A` | Select the whole layer |
+| `Ctrl/Cmd + C` / `X` | Copy / cut the selection (no selection: copy the whole picture) |
+| `Ctrl/Cmd + V` | Paste an image as a movable selection |
 | `Enter` | Commit active Cut & Move selection or Crop box |
 | `Esc` | Cancel active Cut & Move, Crop, resize handle drag, or close About modal |
 
@@ -106,7 +111,7 @@ pixelartpwa/
 
 ## The `.pixart` File Format
 
-A `.pixart` file is gzip-compressed JSON, so it stays tiny (a typical drawing is well under 1 KB):
+A `.pixart` file is gzip-compressed JSON, so it stays small (a typical drawing is well under 1 KB):
 
 ```json
 {
@@ -117,7 +122,7 @@ A `.pixart` file is gzip-compressed JSON, so it stays tiny (a typical drawing is
 }
 ```
 
-Each layer's `data` is base64-encoded `width × height` palette indices (`0` = transparent, `n` = `palette[n-1]`), stored as bytes, or as little-endian 16-bit values when `indexBits` is 16. Pixel Art PWA also opens uncompressed JSON in this format.
+Each layer's `data` is base64-encoded `width × height` palette indices (`0` = transparent, `n` = `palette[n-1]`), stored as bytes, or as little-endian 16-bit values when `indexBits` is 16. Drawings with more than 65,535 colors (such as pasted photos) use `indexBits: 32`, where `data` is raw RGBA bytes and `palette` is empty. Pixel Art PWA also opens uncompressed JSON in this format.
 
 ---
 
@@ -150,7 +155,7 @@ To run your own copy, note that because **Pixel Art PWA** has zero build steps o
 **Pixel Art PWA** is built to be 100% local and classroom-safe:
 * **Zero uploads or servers:** All drawing, importing, and PNG exporting happen exclusively in browser memory.
 * **Zero external requests:** No third-party fonts, CDNs, analytics, cookies, or tracking scripts.
-* **Local-only storage:** Only `localStorage` (for autosave) and Cache Storage (for offline PWA launch) are used on your device.
+* **Local-only storage:** Only IndexedDB and `localStorage` (for autosave and settings) and Cache Storage (for offline PWA launch) are used, all on your device.
 
 See [PRIVACY.md](./PRIVACY.md) for full details.
 

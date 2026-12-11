@@ -7,7 +7,7 @@
 
   <!-- ===== RELEASE INFO: update these two values for each release (shown in the About box) ===== -->
   <script>
-    window.PIXEL_ART_BUILD = '10';
+    window.PIXEL_ART_BUILD = '11';
     window.PIXEL_ART_BUILD_DATE = 'Dec. 11, 2026';
   </script>
   <meta name="description" content="Installable, offline-ready pixel art editor with layers and animation frames." />
@@ -840,6 +840,13 @@
       border-radius: 4px;
       background: #ffffff;
       border: 2px solid var(--text-primary);
+    }
+
+    .arrow-settings {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 4px;
     }
 
     /* Rotate & Flip buttons */
@@ -1949,7 +1956,7 @@
 
     .new-size-presets {
       display: grid;
-      grid-template-columns: repeat(6, minmax(0, 1fr));
+      grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 6px;
       margin-bottom: 12px;
     }
@@ -2859,7 +2866,7 @@
           <div class="field-row">
             <label for="brush-size-range">Size (px)</label>
             <div class="range-wrap">
-              <input id="brush-size-range" type="range" min="1" max="12" value="3" class="range-input" />
+              <input id="brush-size-range" type="range" min="1" max="32" value="3" class="range-input" />
               <span id="brush-size-readout" class="mono-badge">3px</span>
             </div>
           </div>
@@ -2893,6 +2900,32 @@
             <div class="range-wrap">
               <input id="shape-stroke-range" type="range" min="1" max="6" value="1" class="range-input" />
               <span id="shape-stroke-readout" class="mono-badge">1px</span>
+            </div>
+          </div>
+          <div id="arrow-options" hidden>
+            <div class="toggle-row">
+              <label for="arrow-toggle" class="toggle-label">Arrowhead</label>
+              <input id="arrow-toggle" type="checkbox" class="toggle-checkbox" />
+            </div>
+            <div id="arrow-settings" class="arrow-settings" hidden>
+              <div class="field-row">
+                <label for="arrow-size-range">Head size</label>
+                <div class="range-wrap">
+                  <input id="arrow-size-range" type="range" min="2" max="16" value="5" class="range-input" />
+                  <span id="arrow-size-readout" class="mono-badge">5px</span>
+                </div>
+              </div>
+              <div class="field-row">
+                <label for="arrow-angle-range">Head angle</label>
+                <div class="range-wrap">
+                  <input id="arrow-angle-range" type="range" min="15" max="60" step="5" value="30" class="range-input" />
+                  <span id="arrow-angle-readout" class="mono-badge">30°</span>
+                </div>
+              </div>
+              <div class="style-pills" role="group" aria-label="Arrowhead style">
+                <button id="arrow-style-lines" type="button" class="style-pill-btn" aria-pressed="true">Lines</button>
+                <button id="arrow-style-filled" type="button" class="style-pill-btn" aria-pressed="false">Filled</button>
+              </div>
             </div>
           </div>
           <p id="shape-shift-note" class="helper-note">Hold <strong>Shift</strong> while dragging for a perfect circle.</p>
@@ -2974,17 +3007,20 @@
               <option value="32x32" selected>32 × 32</option>
               <option value="48x48">48 × 48</option>
               <option value="64x64">64 × 64</option>
+              <option value="128x128">128 × 128</option>
+              <option value="256x256">256 × 256</option>
+              <option value="512x512">512 × 512</option>
               <option value="custom">Custom W×H</option>
             </select>
           </div>
           <div class="dims-grid">
             <label class="dim-field">
               <span>Width (px)</span>
-              <input id="grid-width-input" type="number" min="4" max="128" value="32" class="number-input" />
+              <input id="grid-width-input" type="number" min="4" max="512" value="32" class="number-input" />
             </label>
             <label class="dim-field">
               <span>Height (px)</span>
-              <input id="grid-height-input" type="number" min="4" max="128" value="32" class="number-input" />
+              <input id="grid-height-input" type="number" min="4" max="512" value="32" class="number-input" />
             </label>
           </div>
           <div class="field-row">
@@ -3113,7 +3149,7 @@
         <span class="footer-zoom" role="group" aria-label="Canvas zoom level">
           <span>Zoom:</span>
           <button id="zoom-out-btn" type="button" class="zoom-step-btn" aria-label="Zoom out" title="Zoom out">−</button>
-          <input id="zoom-slider" type="range" min="0" max="11" step="1" value="5" class="zoom-range footer-zoom-range" aria-label="Zoom level (1x is actual size)" />
+          <input id="zoom-slider" type="range" min="0" max="12" step="1" value="6" class="zoom-range footer-zoom-range" aria-label="Zoom level (1x is actual size)" />
           <button id="zoom-in-btn" type="button" class="zoom-step-btn" aria-label="Zoom in" title="Zoom in">+</button>
           <strong id="footer-zoom-label" class="footer-zoom-value" title="1x = actual size">8x</strong>
           <button id="zoom-fit-btn" type="button" class="zoom-fit-btn" title="Zoom so the whole canvas fits">Fit</button>
@@ -3204,16 +3240,18 @@
         <button type="button" class="btn-mini new-size-btn" data-size="48">48</button>
         <button type="button" class="btn-mini new-size-btn" data-size="64">64</button>
         <button type="button" class="btn-mini new-size-btn" data-size="128">128</button>
+        <button type="button" class="btn-mini new-size-btn" data-size="256">256</button>
+        <button type="button" class="btn-mini new-size-btn" data-size="512">512</button>
       </div>
 
       <div class="dims-grid">
         <label class="dim-field">
           <span>Width (px)</span>
-          <input id="new-width-input" type="number" min="4" max="128" value="32" class="number-input" />
+          <input id="new-width-input" type="number" min="4" max="512" value="32" class="number-input" />
         </label>
         <label class="dim-field">
           <span>Height (px)</span>
-          <input id="new-height-input" type="number" min="4" max="128" value="32" class="number-input" />
+          <input id="new-height-input" type="number" min="4" max="512" value="32" class="number-input" />
         </label>
       </div>
 
@@ -3300,9 +3338,9 @@
           <div class="field-row">
             <label for="new-size-w">New canvas size</label>
             <span class="size-pair">
-              <input id="new-size-w" type="number" min="4" max="128" value="32" class="number-input size-input" aria-label="New canvas width in pixels" />
+              <input id="new-size-w" type="number" min="4" max="512" value="32" class="number-input size-input" aria-label="New canvas width in pixels" />
               <span aria-hidden="true">×</span>
-              <input id="new-size-h" type="number" min="4" max="128" value="32" class="number-input size-input" aria-label="New canvas height in pixels" />
+              <input id="new-size-h" type="number" min="4" max="512" value="32" class="number-input size-input" aria-label="New canvas height in pixels" />
             </span>
           </div>
           <div class="field-row">
@@ -3359,6 +3397,9 @@
           <tr><td><kbd>Ctrl</kbd> + <kbd>Z</kbd> / <kbd>Y</kbd></td><td>Undo / Redo</td></tr>
           <tr><td><kbd>Ctrl</kbd> + <kbd>S</kbd></td><td>Save project (<kbd>Shift</kbd> for Save As)</td></tr>
           <tr><td><kbd>Ctrl</kbd> + <kbd>O</kbd></td><td>Open a project or image</td></tr>
+          <tr><td><kbd>Ctrl</kbd> + <kbd>A</kbd></td><td>Select the whole layer</td></tr>
+          <tr><td><kbd>Ctrl</kbd> + <kbd>C</kbd> / <kbd>X</kbd></td><td>Copy / cut the selection (no selection: copy the whole picture)</td></tr>
+          <tr><td><kbd>Ctrl</kbd> + <kbd>V</kbd></td><td>Paste an image as a movable selection</td></tr>
           <tr><td><kbd>Enter</kbd></td><td>Place a moved selection or apply a crop</td></tr>
           <tr><td><kbd>Esc</kbd></td><td>Cancel the current action</td></tr>
         </tbody>
@@ -3425,11 +3466,12 @@
 
       const MAX_HISTORY = 40;
       const MIN_DIM = 4;
-      const MAX_DIM = 128;
+      const MAX_DIM = 512;
       const MAX_LAYERS = 12;
       const MAX_FRAMES = 24;
       // Zoom is true magnification: 1x = one screen (CSS) pixel per drawing pixel
-      const ZOOM_STEPS = [1, 2, 3, 4, 6, 8, 12, 16, 24, 32, 48, 64];
+      // 0.5x shows a big canvas at half size (smoothed, so thin details don't vanish)
+      const ZOOM_STEPS = [0.5, 1, 2, 3, 4, 6, 8, 12, 16, 24, 32, 48, 64];
       // Keep the on-screen canvas at most this many CSS pixels on its longest side
       const MAX_CANVAS_CSS = 4096;
       // Limit the canvas backing store so large zooms stay light on Chromebooks
@@ -3439,6 +3481,14 @@
 
       let autosaveTimer = null;
       let hasSavedZoom = false;
+      // Autosave: small settings go to localStorage; the drawing itself goes to IndexedDB (compact)
+      let docLoading = false; // true while the saved drawing is being read back at startup
+      let pendingIdbRestore = false;
+      let legacyMigrationPending = false;
+      let docSaveSeq = 0;
+      // Undo history is capped by memory (pixel cells across all layers and frames), not just count
+      const MAX_HISTORY_CELLS = 16000000;
+      const FILL_PREVIEW_MAX = 20000; // cells; bigger fill areas aren't previewed on hover
       let hasUnsavedChanges = false;
       let storageAvailable = true;
       let isInitialized = false;
@@ -3449,7 +3499,7 @@
       let draggedFrameIndex = null;
 
       function getCellCssSize() {
-        return Math.max(1, Math.round(state.zoom));
+        return state.zoom; // CSS pixels per drawing pixel; 0.5 at half size
       }
 
       // Central application state
@@ -3475,6 +3525,10 @@
         blurAlphaBlend: true,
         shapeMode: 'outline', // 'outline' | 'filled' | 'both'
         shapeThickness: 1,
+        arrowEnabled: false,
+        arrowSize: 5, // length of each side of the head, in pixels
+        arrowAngle: 30, // angle between each side of the head and the line, in degrees
+        arrowFilled: false,
         textValue: 'HI',
         textFont: 'sans',
         textSize: 14,
@@ -3597,6 +3651,15 @@
       const shapeModeSelect = document.getElementById('shape-mode-select');
       const shapeStrokeRange = document.getElementById('shape-stroke-range');
       const shapeStrokeReadout = document.getElementById('shape-stroke-readout');
+      const arrowOptions = document.getElementById('arrow-options');
+      const arrowToggle = document.getElementById('arrow-toggle');
+      const arrowSettings = document.getElementById('arrow-settings');
+      const arrowSizeRange = document.getElementById('arrow-size-range');
+      const arrowSizeReadout = document.getElementById('arrow-size-readout');
+      const arrowAngleRange = document.getElementById('arrow-angle-range');
+      const arrowAngleReadout = document.getElementById('arrow-angle-readout');
+      const arrowStyleLines = document.getElementById('arrow-style-lines');
+      const arrowStyleFilled = document.getElementById('arrow-style-filled');
 
       const textInput = document.getElementById('text-input');
       const textFontSelect = document.getElementById('text-font-select');
@@ -3750,7 +3813,7 @@
       // Offscreen 1:1 pixel buffer so committed pixels blit in a single GPU drawImage call
       const bufferCanvas = document.createElement('canvas');
       // willReadFrequently: Auto grid color reads these pixels back on redraws, so keep this small
-      // (at most 128x128) buffer in CPU memory instead of forcing a GPU readback each time
+      // (at most 512x512) buffer in CPU memory instead of forcing a GPU readback each time
       const bufferCtx = bufferCanvas.getContext('2d', { alpha: true, willReadFrequently: true });
 
       // Offscreen 1:1 buffer for onion-skin preview of the previous animation frame
@@ -3763,6 +3826,12 @@
       let cachedGridLineColor = 'rgba(15, 23, 42, 0.18)';
       let strokeModified = false;
       let canvasHandleDrag = null;
+      // Grid overlay cache: rebuilt only when the drawing, zoom, scroll position or grid settings change,
+      // so hovering just reuses it (the Auto grid is the costliest part of a redraw)
+      let bufferVersion = 0;
+      const gridCacheCanvas = document.createElement('canvas');
+      const gridCacheCtx = gridCacheCanvas.getContext('2d');
+      let gridCacheKey = '';
 
       // Layer & Animation Frame management helpers
       function createLayer(name, w, h, pixels) {
@@ -3830,19 +3899,45 @@
         return true;
       }
 
+      // Fast compositing: each layer is written into an ImageData in one pass (32-bit writes),
+      // then drawn with its opacity. Far faster than one fillRect per pixel on big canvases.
+      const hexPackCache = new Map();
+      const layerScratch = document.createElement('canvas');
+      const layerScratchCtx = layerScratch.getContext('2d');
+
+      function packHex(hex) {
+        let v = hexPackCache.get(hex);
+        if (v === undefined) {
+          const c = hexToRgba(hex);
+          v = ((c.a << 24) | (c.b << 16) | (c.g << 8) | c.r) >>> 0; // RGBA bytes on little-endian
+          if (hexPackCache.size > 250000) hexPackCache.clear();
+          hexPackCache.set(hex, v);
+        }
+        return v;
+      }
+
+      function layerToScratch(px, w, h) {
+        if (layerScratch.width !== w || layerScratch.height !== h) {
+          layerScratch.width = w;
+          layerScratch.height = h;
+        }
+        const img = layerScratchCtx.createImageData(w, h);
+        const u32 = new Uint32Array(img.data.buffer);
+        for (let i = 0; i < px.length; i++) {
+          const hex = px[i];
+          if (hex) u32[i] = packHex(hex);
+        }
+        layerScratchCtx.putImageData(img, 0, 0);
+        return layerScratch;
+      }
+
       function drawLayersToContext(targetCtx, layers, w, h) {
         targetCtx.clearRect(0, 0, w, h);
         for (let l = 0; l < layers.length; l++) {
           const layer = layers[l];
           if (!layer.visible || layer.opacity <= 0) continue;
           targetCtx.globalAlpha = layer.opacity / 100;
-          const px = layer.pixels;
-          for (let i = 0; i < px.length; i++) {
-            const hex = px[i];
-            if (!hex) continue;
-            targetCtx.fillStyle = hex;
-            targetCtx.fillRect(i % w, Math.floor(i / w), 1, 1);
-          }
+          targetCtx.drawImage(layerToScratch(layer.pixels, w, h), 0, 0);
         }
         targetCtx.globalAlpha = 1;
       }
@@ -4815,6 +4910,7 @@
       }
 
       function setBufferPixel(x, y) {
+        bufferVersion++;
         const w = state.gridWidth;
         const idx = idxOf(x, y, w);
         bufferCtx.clearRect(x, y, 1, 1);
@@ -4836,22 +4932,9 @@
         if (bufferCanvas.width !== w || bufferCanvas.height !== h) {
           bufferCanvas.width = w;
           bufferCanvas.height = h;
-        } else {
-          bufferCtx.clearRect(0, 0, w, h);
         }
-        for (let l = 0; l < state.layers.length; l++) {
-          const layer = state.layers[l];
-          if (!layer.visible || layer.opacity <= 0) continue;
-          bufferCtx.globalAlpha = layer.opacity / 100;
-          const px = layer.pixels;
-          for (let i = 0; i < px.length; i++) {
-            const hex = px[i];
-            if (!hex) continue;
-            bufferCtx.fillStyle = hex;
-            bufferCtx.fillRect(i % w, Math.floor(i / w), 1, 1);
-          }
-        }
-        bufferCtx.globalAlpha = 1;
+        drawLayersToContext(bufferCtx, state.layers, w, h);
+        bufferVersion++;
       }
 
       function requestRender() {
@@ -4902,52 +4985,92 @@
         }));
       }
 
+      function buildAutosaveMeta() {
+        return {
+          version: 4, // drawing pixels live in IndexedDB ("doc"); this holds size and settings
+          gridWidth: state.gridWidth,
+          gridHeight: state.gridHeight,
+          activeFrameIndex: state.activeFrameIndex,
+          fps: state.fps,
+          onionSkin: state.onionSkin,
+          theme: state.theme,
+          color: state.color,
+          zoomScale: state.zoom,
+          zoomFit: state.zoomIsFit,
+          showGrid: state.showGrid,
+          gridColor: state.gridColor,
+          showTargetPreview: state.showTargetPreview,
+          background: state.background,
+          projectName: state.projectName,
+          savedAt: Date.now()
+        };
+      }
+
+      /** Last resort when IndexedDB isn't available: the old all-in-localStorage format. */
+      function saveLegacyToLocalStorage(meta) {
+        try {
+          const legacy = Object.assign({}, meta, { version: 3, frames: getSerializableFrames() });
+          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(legacy));
+          setAutosaveLabel('Saved');
+        } catch (_err) {
+          storageAvailable = false;
+          setAutosaveLabel('Off');
+        }
+      }
+
       function saveToStorage() {
         if (autosaveTimer !== null) {
           clearTimeout(autosaveTimer);
           autosaveTimer = null;
         }
-        if (!storageAvailable) return;
+        // Never write while the saved drawing is still loading: that would overwrite it with a blank canvas
+        if (!storageAvailable || docLoading) return;
 
+        const meta = buildAutosaveMeta();
+        let record;
         try {
-          const payload = {
-            version: 3,
+          const enc = encodeFramesCompact(getSerializableFrames(), state.gridWidth, state.gridHeight);
+          record = {
+            version: 1,
             gridWidth: state.gridWidth,
             gridHeight: state.gridHeight,
             activeFrameIndex: state.activeFrameIndex,
-            frames: getSerializableFrames(),
-            fps: state.fps,
-            onionSkin: state.onionSkin,
-            theme: state.theme,
-            color: state.color,
-            zoomScale: state.zoom,
-            zoomFit: state.zoomIsFit,
-            showGrid: state.showGrid,
-            gridColor: state.gridColor,
-            showTargetPreview: state.showTargetPreview,
-            background: state.background,
-            projectName: state.projectName,
-            savedAt: Date.now()
+            palette: enc.palette,
+            bits: enc.bits,
+            frames: enc.frames
           };
-          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
-          hasUnsavedChanges = false;
-          setAutosaveLabel('Saved');
+          // Settings are written right away (synchronously) so they're never lost on close
+          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(meta));
         } catch (_err) {
-          // Gracefully degrade if storage is blocked (private mode) or quota is exceeded
           storageAvailable = false;
           hasUnsavedChanges = false;
           setAutosaveLabel('Off');
+          return;
         }
+
+        const seq = ++docSaveSeq;
+        hasUnsavedChanges = false;
+        idbPut('doc', record)
+          .then(() => {
+            if (seq === docSaveSeq && !hasUnsavedChanges) setAutosaveLabel('Saved');
+          })
+          .catch(() => {
+            saveLegacyToLocalStorage(meta);
+          });
       }
 
       function scheduleAutosave() {
-        if (!isInitialized || !storageAvailable) return;
+        if (!isInitialized || !storageAvailable || docLoading) return;
         hasUnsavedChanges = true;
         setAutosaveLabel('Saving…');
         if (autosaveTimer !== null) {
           clearTimeout(autosaveTimer);
         }
-        autosaveTimer = setTimeout(saveToStorage, AUTOSAVE_DELAY_MS);
+        // Big drawings take longer to pack up, so wait a little longer between saves
+        let cells = 0;
+        state.frames.forEach((f) => { cells += f.layers.length; });
+        cells *= state.gridWidth * state.gridHeight;
+        autosaveTimer = setTimeout(saveToStorage, Math.min(1500, AUTOSAVE_DELAY_MS + Math.floor(cells / 4000)));
       }
 
       function isValidStoredPixel(val) {
@@ -4958,6 +5081,47 @@
        * Attempts to restore a previously cached canvas (v3 multi-frame, v2 multi-layer, or v1 single-layer)
        * and UI preferences from localStorage. Returns true if a non-empty drawing was restored.
        */
+      function applySavedMeta(parsed) {
+        if (Number.isInteger(parsed.fps) && parsed.fps >= 1 && parsed.fps <= 24) {
+          state.fps = parsed.fps;
+        }
+        if (typeof parsed.onionSkin === 'boolean') {
+          state.onionSkin = parsed.onionSkin;
+        }
+        if (parsed.theme === 'dark' || parsed.theme === 'light' || parsed.theme === 'neutral') {
+          state.theme = parsed.theme;
+        }
+        if (typeof parsed.color === 'string' && /^#[0-9A-Fa-f]{6}$/.test(parsed.color)) {
+          state.color = parsed.color.toUpperCase();
+        }
+        if (ZOOM_STEPS.indexOf(parsed.zoomScale) !== -1) {
+          state.zoom = parsed.zoomScale;
+          hasSavedZoom = true;
+          state.zoomIsFit = parsed.zoomFit === true;
+        } else if (Number.isInteger(parsed.zoom) && parsed.zoom >= 1 && parsed.zoom <= 8) {
+          // Older saves stored 1..8 where each step was 8 screen pixels per drawing pixel
+          state.zoom = parsed.zoom * 8;
+          hasSavedZoom = true;
+        }
+        if (parsed.gridColor === 'auto' || (typeof parsed.gridColor === 'string' && /^#[0-9A-Fa-f]{6}$/.test(parsed.gridColor))) {
+          state.gridColor = parsed.gridColor === 'auto' ? 'auto' : parsed.gridColor.toUpperCase();
+        }
+        if (typeof parsed.showGrid === 'boolean') {
+          state.showGrid = parsed.showGrid;
+        }
+        if (typeof parsed.showTargetPreview === 'boolean') {
+          state.showTargetPreview = parsed.showTargetPreview;
+        }
+        if (typeof parsed.projectName === 'string') {
+          state.projectName = parsed.projectName.slice(0, 60) || 'Untitled';
+        }
+        if (typeof parsed.background === 'string' && /^#[0-9A-Fa-f]{6}$/.test(parsed.background)) {
+          state.background = parsed.background.toUpperCase();
+        } else {
+          state.background = 'transparent';
+        }
+      }
+
       function loadFromStorage() {
         try {
           const raw = window.localStorage.getItem(STORAGE_KEY);
@@ -4975,6 +5139,13 @@
             h < MIN_DIM ||
             h > MAX_DIM
           ) {
+            return false;
+          }
+
+          if (!Array.isArray(parsed.frames) && !Array.isArray(parsed.layers) && !Array.isArray(parsed.pixels)) {
+            // Current format: settings here, the drawing itself in IndexedDB (read after startup)
+            applySavedMeta(parsed);
+            pendingIdbRestore = true;
             return false;
           }
 
@@ -5049,50 +5220,73 @@
             : 0;
           syncActiveFrameRefs();
 
-          if (Number.isInteger(parsed.fps) && parsed.fps >= 1 && parsed.fps <= 24) {
-            state.fps = parsed.fps;
-          }
-          if (typeof parsed.onionSkin === 'boolean') {
-            state.onionSkin = parsed.onionSkin;
-          }
-          if (parsed.theme === 'dark' || parsed.theme === 'light' || parsed.theme === 'neutral') {
-            state.theme = parsed.theme;
-          }
-          if (typeof parsed.color === 'string' && /^#[0-9A-Fa-f]{6}$/.test(parsed.color)) {
-            state.color = parsed.color.toUpperCase();
-          }
-          if (Number.isInteger(parsed.zoomScale) && parsed.zoomScale >= 1 && parsed.zoomScale <= 64) {
-            state.zoom = parsed.zoomScale;
-            hasSavedZoom = true;
-            state.zoomIsFit = parsed.zoomFit === true;
-          } else if (Number.isInteger(parsed.zoom) && parsed.zoom >= 1 && parsed.zoom <= 8) {
-            // Older saves stored 1..8 where each step was 8 screen pixels per drawing pixel
-            state.zoom = parsed.zoom * 8;
-            hasSavedZoom = true;
-          }
-          if (parsed.gridColor === 'auto' || (typeof parsed.gridColor === 'string' && /^#[0-9A-Fa-f]{6}$/.test(parsed.gridColor))) {
-            state.gridColor = parsed.gridColor === 'auto' ? 'auto' : parsed.gridColor.toUpperCase();
-          }
-          if (typeof parsed.showGrid === 'boolean') {
-            state.showGrid = parsed.showGrid;
-          }
-          if (typeof parsed.showTargetPreview === 'boolean') {
-            state.showTargetPreview = parsed.showTargetPreview;
-          }
-          if (typeof parsed.projectName === 'string') {
-            state.projectName = parsed.projectName.slice(0, 60) || 'Untitled';
-          }
-          if (typeof parsed.background === 'string' && /^#[0-9A-Fa-f]{6}$/.test(parsed.background)) {
-            state.background = parsed.background.toUpperCase();
-          } else {
-            state.background = 'transparent';
-          }
+          applySavedMeta(parsed);
+          legacyMigrationPending = true; // move these pixels into IndexedDB on the next save
 
           return hasArtwork || restoredFrames.length > 1;
         } catch (_err) {
           storageAvailable = false;
           setAutosaveLabel('Off');
           return false;
+        }
+      }
+
+      /** Reads the autosaved drawing back from IndexedDB (runs right after startup). */
+      async function restoreDocFromIdb() {
+        let restored = false;
+        let hasArtwork = false;
+        try {
+          const rec = await idbGet('doc');
+          const w = rec && rec.gridWidth;
+          const h = rec && rec.gridHeight;
+          if (rec && Number.isInteger(w) && Number.isInteger(h) && w >= MIN_DIM && w <= MAX_DIM && h >= MIN_DIM && h <= MAX_DIM &&
+              Array.isArray(rec.frames) && rec.frames.length > 0) {
+            const bits = rec.bits === 32 ? 32 : (rec.bits === 16 ? 16 : 8);
+            const pal = Array.isArray(rec.palette) ? rec.palette : [];
+            const frames = [];
+            rec.frames.slice(0, MAX_FRAMES).forEach((rf) => {
+              const layers = [];
+              (rf.layers || []).slice(0, MAX_LAYERS).forEach((rl, li) => {
+                const pixels = decodeLayerBytes(rl.bytes, bits, pal, w, h);
+                if (!pixels) return;
+                if (!hasArtwork && pixels.some(Boolean)) hasArtwork = true;
+                const layer = createLayer(typeof rl.name === 'string' && rl.name ? rl.name.slice(0, 24) : 'Layer ' + (li + 1), w, h, pixels);
+                layer.visible = rl.visible !== false;
+                layer.opacity = Number.isFinite(rl.opacity) ? Math.max(0, Math.min(100, Math.round(rl.opacity))) : 100;
+                layers.push(layer);
+              });
+              if (layers.length) frames.push(createFrame(w, h, layers, Number.isInteger(rf.activeLayer) ? rf.activeLayer : 0));
+            });
+            if (frames.length) {
+              state.gridWidth = w;
+              state.gridHeight = h;
+              state.frames = frames;
+              state.activeFrameIndex = Math.max(0, Math.min(frames.length - 1, rec.activeFrameIndex || 0));
+              restored = true;
+            }
+          }
+        } catch (_err) {
+          restored = false;
+        }
+        docLoading = false;
+        if (!restored) return;
+
+        syncActiveFrameRefs();
+        syncPixelBuffer();
+        syncOnionBuffer();
+        widthInput.value = String(state.gridWidth);
+        heightInput.value = String(state.gridHeight);
+        gridLabel.textContent = state.gridWidth + ' × ' + state.gridHeight;
+        syncPresetSelectToDimensions(state.gridWidth, state.gridHeight);
+        renderLayersUI();
+        renderFramesUI();
+        updateCutMoveButtons();
+        updateCropButtons();
+        if (state.zoomIsFit) fitZoom();
+        else setZoom(state.zoom);
+        renderCanvas();
+        if (hasArtwork || state.frames.length > 1) {
+          showStatus('Restored your saved canvas from browser storage.', 'info');
         }
       }
 
@@ -5161,7 +5355,7 @@
       }
 
       function getCircleCells(cx, cy, diameter) {
-        const diam = Math.max(1, Math.min(24, Number(diameter) || 1));
+        const diam = Math.max(1, Math.min(32, Number(diameter) || 1));
         if (diam === 1) return [{ x: cx, y: cy }];
         const radius = (diam - 1) / 2;
         const rBound = Math.ceil(radius);
@@ -5201,6 +5395,64 @@
           }
         }
         return pts;
+      }
+
+      /**
+       * Cells for the Line tool: the line itself plus, when enabled, an arrowhead at the end point.
+       * The head's two sides run back from the tip at +/- arrowAngle to the line, arrowSize pixels long.
+       */
+      function getLineToolCells(sx, sy, ex, ey) {
+        const thick = state.shapeThickness;
+        const cells = [];
+        const strokeLine = (x0, y0, x1, y1) => {
+          getBresenhamLine(x0, y0, x1, y1).forEach((pt) => {
+            getCircleCells(pt.x, pt.y, thick).forEach((cp) => cells.push(cp));
+          });
+        };
+        strokeLine(sx, sy, ex, ey);
+
+        const dx = ex - sx;
+        const dy = ey - sy;
+        const len = Math.hypot(dx, dy);
+        if (!state.arrowEnabled || len < 1) return cells;
+
+        const bx = -dx / len; // unit vector pointing back along the line from the tip
+        const by = -dy / len;
+        const a = (state.arrowAngle * Math.PI) / 180;
+        const size = state.arrowSize;
+        const wing = (sign) => {
+          const cos = Math.cos(a);
+          const sin = Math.sin(a) * sign;
+          return {
+            x: Math.round(ex + size * (bx * cos - by * sin)),
+            y: Math.round(ey + size * (bx * sin + by * cos))
+          };
+        };
+        const w1 = wing(1);
+        const w2 = wing(-1);
+
+        if (state.arrowFilled) {
+          // Solid triangle: every cell whose center lies inside tip-w1-w2, plus its edges
+          const side = (px, py, ax, ay, qx, qy) => (px - qx) * (ay - qy) - (ax - qx) * (py - qy);
+          const minX = Math.min(ex, w1.x, w2.x);
+          const maxX = Math.max(ex, w1.x, w2.x);
+          const minY = Math.min(ey, w1.y, w2.y);
+          const maxY = Math.max(ey, w1.y, w2.y);
+          for (let y = minY; y <= maxY; y++) {
+            for (let x = minX; x <= maxX; x++) {
+              const d1 = side(x, y, ex, ey, w1.x, w1.y);
+              const d2 = side(x, y, w1.x, w1.y, w2.x, w2.y);
+              const d3 = side(x, y, w2.x, w2.y, ex, ey);
+              const hasNeg = d1 < 0 || d2 < 0 || d3 < 0;
+              const hasPos = d1 > 0 || d2 > 0 || d3 > 0;
+              if (!(hasNeg && hasPos)) cells.push({ x, y });
+            }
+          }
+          strokeLine(w1.x, w1.y, w2.x, w2.y);
+        }
+        strokeLine(ex, ey, w1.x, w1.y);
+        strokeLine(ex, ey, w2.x, w2.y);
+        return cells;
       }
 
       function getRectangleCells(x0, y0, x1, y1, mode, thickness) {
@@ -5749,7 +6001,10 @@
       }
 
       function captureSnapshot() {
+        let layerCount = 0;
+        state.frames.forEach((f) => { layerCount += f.layers.length; });
         return {
+          cells: layerCount * state.gridWidth * state.gridHeight, // memory weight of this step
           background: state.background,
           gridWidth: state.gridWidth,
           gridHeight: state.gridHeight,
@@ -5768,11 +6023,18 @@
         };
       }
 
+      /** Drops the oldest steps while the history is over its step count or memory budget. */
+      function trimHistory(stack) {
+        let total = 0;
+        stack.forEach((snap) => { total += snap.cells || 0; });
+        while (stack.length > 1 && (stack.length > MAX_HISTORY || total > MAX_HISTORY_CELLS)) {
+          total -= stack.shift().cells || 0;
+        }
+      }
+
       function pushUndoSnapshot() {
         state.undoStack.push(captureSnapshot());
-        if (state.undoStack.length > MAX_HISTORY) {
-          state.undoStack.shift();
-        }
+        trimHistory(state.undoStack);
         state.redoStack = [];
         updateHistoryButtons();
       }
@@ -5820,6 +6082,7 @@
         cancelClearConfirmation();
         const prev = state.undoStack.pop();
         state.redoStack.push(captureSnapshot());
+        trimHistory(state.redoStack);
         updateHistoryButtons();
         applySnapshot(prev);
         showStatus('Undid last action.', 'info');
@@ -5830,6 +6093,7 @@
         cancelClearConfirmation();
         const next = state.redoStack.pop();
         state.undoStack.push(captureSnapshot());
+        trimHistory(state.undoStack);
         updateHistoryButtons();
         applySnapshot(next);
         showStatus('Redid action.', 'info');
@@ -5916,6 +6180,8 @@
           while (head < queue.length) {
             const cur = queue[head++];
             if (state.pixels[cur] !== targetColor) continue;
+            // Very large fills skip the hover preview so moving the mouse stays smooth
+            if (result.length >= FILL_PREVIEW_MAX) return [];
             result.push({ x: cur % w, y: Math.floor(cur / w) });
             const x = cur % w;
             const y = Math.floor(cur / w);
@@ -5956,12 +6222,19 @@
           if (state.textStrike) {
             octx.fillRect(gx, Math.min(h - 1, Math.round(gy + state.textSize * 0.55)), textW, 1);
           }
-          const imgData = octx.getImageData(0, 0, w, h).data;
+          // Only read back the area the text can cover (italic overhang included)
+          const bx0 = Math.max(0, gx - 2);
+          const by0 = Math.max(0, gy - 2);
+          const bx1 = Math.min(w, gx + textW + Math.ceil(state.textSize * 0.4) + 2);
+          const by1 = Math.min(h, gy + Math.ceil(state.textSize * 1.4) + 3);
           const pts = [];
-          for (let y = 0; y < h; y++) {
-            for (let x = 0; x < w; x++) {
-              if (imgData[(y * w + x) * 4 + 3] >= 96) {
-                pts.push({ x, y });
+          if (bx1 <= bx0 || by1 <= by0) return pts;
+          const bw = bx1 - bx0;
+          const imgData = octx.getImageData(bx0, by0, bw, by1 - by0).data;
+          for (let y = 0; y < by1 - by0; y++) {
+            for (let x = 0; x < bw; x++) {
+              if (imgData[(y * bw + x) * 4 + 3] >= 96) {
+                pts.push({ x: bx0 + x, y: by0 + y });
               }
             }
           }
@@ -5992,38 +6265,58 @@
         const cellW = cellCss;
         const cellH = cellCss;
 
-        ctx.clearRect(0, 0, width, height);
+        // Only the part of the canvas that's on screen is redrawn (a zoomed-in 512×512 canvas can be
+        // 4,096px wide); everything below is clipped to that region.
+        const vis = visibleCellRange(w, h, cellW, cellH);
+        const vx = vis.x0;
+        const vy = vis.y0;
+        const vw = Math.max(0, vis.x1 - vis.x0);
+        const vh = Math.max(0, vis.y1 - vis.y0);
+        const rx = vx * cellW;
+        const ry = vy * cellH;
+        const rw = vw * cellW;
+        const rh = vh * cellH;
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(rx, ry, rw, rh);
+        ctx.clip();
+        ctx.clearRect(rx, ry, rw, rh);
 
         // 0a. Canvas background color (beneath onion skin and all layers)
-        fillBackground(ctx, 0, 0, width, height);
+        fillBackground(ctx, rx, ry, rw, rh);
 
         // 0. Optional onion skin of previous frame when paused
-        if (!state.isPlaying && state.ui.animationOpen && state.onionSkin && state.activeFrameIndex > 0) {
+        if (!state.isPlaying && state.ui.animationOpen && state.onionSkin && state.activeFrameIndex > 0 && vw && vh) {
           ctx.save();
-          ctx.imageSmoothingEnabled = false;
+          ctx.imageSmoothingEnabled = state.zoom < 1;
           ctx.globalAlpha = 0.25;
-          ctx.drawImage(onionCanvas, 0, 0, width, height);
+          ctx.drawImage(onionCanvas, vx, vy, vw, vh, rx, ry, rw, rh);
           ctx.restore();
         }
 
-        // 1. Committed pixels (single crisp GPU blit from offscreen 1:1 buffer)
+        // 1. Committed pixels (single GPU blit of the visible part of the 1:1 buffer). Crisp when zoomed
+        // in; smoothed below 1x so a half-size view averages pixels instead of dropping every other one.
+        ctx.imageSmoothingEnabled = state.zoom < 1;
+        if (state.zoom < 1) ctx.imageSmoothingQuality = 'high';
+        if (vw && vh) ctx.drawImage(bufferCanvas, vx, vy, vw, vh, rx, ry, rw, rh);
         ctx.imageSmoothingEnabled = false;
-        ctx.drawImage(bufferCanvas, 0, 0, width, height);
 
         // 2. Floating cut selection preview
         if (state.cutSelection && state.cutSelection.floating) {
           const sel = state.cutSelection;
-          for (let py = 0; py < sel.h; py++) {
-            for (let px = 0; px < sel.w; px++) {
-              const hex = sel.data[py * sel.w + px];
-              if (!hex) continue;
-              const tx = sel.x + px;
-              const ty = sel.y + py;
-              const box = getCellBox(tx, ty, cellCss, width, height);
-              ctx.fillStyle = hex;
-              ctx.fillRect(box.x, box.y, box.w, box.h);
-            }
+          // Cache the selection's pixels as an image; rebuilt only when its contents change
+          if (!sel.cacheCanvas || sel.cacheData !== sel.data) {
+            const sc = document.createElement('canvas');
+            sc.width = sel.w;
+            sc.height = sel.h;
+            sc.getContext('2d').drawImage(layerToScratch(sel.data, sel.w, sel.h), 0, 0);
+            sel.cacheCanvas = sc;
+            sel.cacheData = sel.data;
           }
+          ctx.save();
+          ctx.imageSmoothingEnabled = state.zoom < 1;
+          ctx.drawImage(sel.cacheCanvas, sel.x * cellW, sel.y * cellH, sel.w * cellW, sel.h * cellH);
+          ctx.restore();
           ctx.save();
           ctx.strokeStyle = '#6366f1';
           ctx.lineWidth = 2;
@@ -6046,13 +6339,7 @@
           const cy = shapeEnd.y;
 
           if (state.pointerMode === 'line') {
-            const basePts = getBresenhamLine(sx, sy, cx, cy);
-            const previewPts = [];
-            basePts.forEach((p) => {
-              getCircleCells(p.x, p.y, state.shapeThickness).forEach((cp) => {
-                if (inBounds(cp.x, cp.y, w, h)) previewPts.push(cp);
-              });
-            });
+            const previewPts = getLineToolCells(sx, sy, cx, cy).filter((cp) => inBounds(cp.x, cp.y, w, h));
             ctx.fillStyle = state.color;
             ctx.globalAlpha = 0.75;
             previewPts.forEach((p) => {
@@ -6062,32 +6349,10 @@
             ctx.globalAlpha = 1;
           } else if (state.pointerMode === 'rect') {
             const desc = getRectangleCells(sx, sy, cx, cy, state.shapeMode, state.shapeThickness);
-            const temp = new Array(w * h).fill(null);
-            applyShapeDescriptor(desc, state.color, temp);
-            ctx.globalAlpha = 0.72;
-            for (let i = 0; i < temp.length; i++) {
-              if (!temp[i]) continue;
-              ctx.fillStyle = temp[i];
-              const gx = i % w;
-              const gy = Math.floor(i / w);
-              const box = getCellBox(gx, gy, cellCss, width, height);
-              ctx.fillRect(box.x, box.y, box.w, box.h);
-            }
-            ctx.globalAlpha = 1;
+            drawShapePreview(desc, w, h, cellCss, width, height);
           } else if (state.pointerMode === 'ellipse') {
             const desc = getEllipseCells(sx, sy, cx, cy, state.shapeMode, state.shapeThickness);
-            const temp = new Array(w * h).fill(null);
-            applyShapeDescriptor(desc, state.color, temp);
-            ctx.globalAlpha = 0.72;
-            for (let i = 0; i < temp.length; i++) {
-              if (!temp[i]) continue;
-              ctx.fillStyle = temp[i];
-              const gx = i % w;
-              const gy = Math.floor(i / w);
-              const box = getCellBox(gx, gy, cellCss, width, height);
-              ctx.fillRect(box.x, box.y, box.w, box.h);
-            }
-            ctx.globalAlpha = 1;
+            drawShapePreview(desc, w, h, cellCss, width, height);
           } else if (state.pointerMode === 'selectCut') {
             const minX = Math.min(sx, cx);
             const maxX = Math.max(sx, cx);
@@ -6186,9 +6451,25 @@
         }
 
         // 6. Grid lines (only drawn when each pixel cell has enough room to show lines cleanly)
-        if (state.showGrid && cellW >= 5 && cellH >= 5) {
-          drawGridLines(w, h, cellW, cellH, width, height);
+        if (state.showGrid && cellW >= 5 && cellH >= 5 && vw && vh) {
+          const dpr = canvas.width / width;
+          const key = [bufferVersion, cellW, vis.x0, vis.y0, vis.x1, vis.y1, state.gridColor, state.background, state.theme, dpr].join('|');
+          if (key !== gridCacheKey) {
+            const cw = Math.max(1, Math.round(rw * dpr));
+            const ch = Math.max(1, Math.round(rh * dpr));
+            if (gridCacheCanvas.width !== cw || gridCacheCanvas.height !== ch) {
+              gridCacheCanvas.width = cw;
+              gridCacheCanvas.height = ch;
+            }
+            gridCacheCtx.setTransform(1, 0, 0, 1, 0, 0);
+            gridCacheCtx.clearRect(0, 0, cw, ch);
+            gridCacheCtx.setTransform(dpr, 0, 0, dpr, -rx * dpr, -ry * dpr);
+            drawGridLines(gridCacheCtx, w, h, cellW, cellH, vis);
+            gridCacheKey = key;
+          }
+          ctx.drawImage(gridCacheCanvas, rx, ry, rw, rh);
         }
+        ctx.restore(); // end of the visible-region clip
       }
 
       const GRID_PRESETS = { '#FFFFFF': 'Light', '#000000': 'Dark' };
@@ -6219,14 +6500,35 @@
        * the art. "Auto" picks a dark or light line for every cell edge based on how bright
        * the two pixels it separates look on screen (artwork over background or checkerboard).
        */
-      function drawGridLines(w, h, cellW, cellH, width, height) {
-        ctx.save();
+      /** Range of grid cells currently visible in the scrollable canvas area. */
+      function visibleCellRange(w, h, cellW, cellH) {
+        const cr = canvas.getBoundingClientRect();
+        const vr = viewportScroll.getBoundingClientRect();
+        const left = Math.max(0, vr.left - cr.left);
+        const top = Math.max(0, vr.top - cr.top);
+        const right = Math.min(cr.width, vr.right - cr.left);
+        const bottom = Math.min(cr.height, vr.bottom - cr.top);
+        return {
+          x0: Math.max(0, Math.floor(left / cellW)),
+          y0: Math.max(0, Math.floor(top / cellH)),
+          x1: Math.min(w, Math.ceil(right / cellW) + 1),
+          y1: Math.min(h, Math.ceil(bottom / cellH) + 1)
+        };
+      }
+
+      function drawGridLines(g, w, h, cellW, cellH, vis) {
+        if (vis.x1 <= vis.x0 || vis.y1 <= vis.y0) return;
+        g.save();
         if (state.gridColor !== 'auto') {
-          ctx.globalAlpha = 0.45;
-          ctx.fillStyle = state.gridColor;
-          for (let gx = 1; gx < w; gx++) ctx.fillRect(gx * cellW, 0, 1, height);
-          for (let gy = 1; gy < h; gy++) ctx.fillRect(0, gy * cellH, width, 1);
-          ctx.restore();
+          g.globalAlpha = 0.45;
+          g.fillStyle = state.gridColor;
+          const top = vis.y0 * cellH;
+          const left = vis.x0 * cellW;
+          const spanH = (vis.y1 - vis.y0) * cellH;
+          const spanW = (vis.x1 - vis.x0) * cellW;
+          for (let gx = Math.max(1, vis.x0); gx < Math.min(w, vis.x1); gx++) g.fillRect(gx * cellW, top, 1, spanH);
+          for (let gy = Math.max(1, vis.y0); gy < Math.min(h, vis.y1); gy++) g.fillRect(left, gy * cellH, spanW, 1);
+          g.restore();
           return;
         }
 
@@ -6243,37 +6545,43 @@
         } else {
           baseR = 241; baseG = 245; baseB = 249; // average of the light checkerboard
         }
-        const data = bufferCtx.getImageData(0, 0, w, h).data;
-        const lum = new Float32Array(w * h);
-        for (let i = 0; i < w * h; i++) {
+        // Read brightness only for the visible cells (plus a one-cell border for the edge lines)
+        const rx0 = Math.max(0, vis.x0 - 1);
+        const ry0 = Math.max(0, vis.y0 - 1);
+        const rw = vis.x1 - rx0;
+        const rh = vis.y1 - ry0;
+        const data = bufferCtx.getImageData(rx0, ry0, rw, rh).data;
+        const lum = new Float32Array(rw * rh);
+        for (let i = 0; i < rw * rh; i++) {
           const a = data[i * 4 + 3] / 255;
           const r = data[i * 4] * a + baseR * (1 - a);
           const g = data[i * 4 + 1] * a + baseG * (1 - a);
           const b = data[i * 4 + 2] * a + baseB * (1 - a);
           lum[i] = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
         }
+        const L = (x, y) => lum[(y - ry0) * rw + (x - rx0)];
 
         const darkPath = new Path2D();
         const lightPath = new Path2D();
         // Vertical edges between (gx-1, gy) and (gx, gy)
-        for (let gx = 1; gx < w; gx++) {
-          for (let gy = 0; gy < h; gy++) {
-            const l = (lum[gy * w + gx - 1] + lum[gy * w + gx]) / 2;
+        for (let gx = Math.max(1, vis.x0); gx < vis.x1; gx++) {
+          for (let gy = vis.y0; gy < vis.y1; gy++) {
+            const l = (L(gx - 1, gy) + L(gx, gy)) / 2;
             (l > 0.5 ? darkPath : lightPath).rect(gx * cellW, gy * cellH, 1, cellH);
           }
         }
         // Horizontal edges between (gx, gy-1) and (gx, gy)
-        for (let gy = 1; gy < h; gy++) {
-          for (let gx = 0; gx < w; gx++) {
-            const l = (lum[(gy - 1) * w + gx] + lum[gy * w + gx]) / 2;
+        for (let gy = Math.max(1, vis.y0); gy < vis.y1; gy++) {
+          for (let gx = vis.x0; gx < vis.x1; gx++) {
+            const l = (L(gx, gy - 1) + L(gx, gy)) / 2;
             (l > 0.5 ? darkPath : lightPath).rect(gx * cellW, gy * cellH, cellW, 1);
           }
         }
-        ctx.fillStyle = 'rgba(15, 23, 42, 0.22)';
-        ctx.fill(darkPath);
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.32)';
-        ctx.fill(lightPath);
-        ctx.restore();
+        g.fillStyle = 'rgba(15, 23, 42, 0.22)';
+        g.fill(darkPath);
+        g.fillStyle = 'rgba(255, 255, 255, 0.32)';
+        g.fill(lightPath);
+        g.restore();
       }
 
       /**
@@ -6295,6 +6603,27 @@
         }
         const size = Math.max(ax, ay);
         return { x: start.x + sx * size, y: start.y + sy * size };
+      }
+
+      /** Live preview of a rectangle/ellipse: each covered cell drawn once (no full-canvas temp array). */
+      function drawShapePreview(desc, w, h, cellCss, width, height) {
+        const seen = new Set();
+        ctx.globalAlpha = 0.72;
+        ctx.fillStyle = state.color;
+        const draw = (cells) => {
+          for (let i = 0; i < cells.length; i++) {
+            const p = cells[i];
+            if (!inBounds(p.x, p.y, w, h)) continue;
+            const key = p.y * w + p.x;
+            if (seen.has(key)) continue;
+            seen.add(key);
+            const box = getCellBox(p.x, p.y, cellCss, width, height);
+            ctx.fillRect(box.x, box.y, box.w, box.h);
+          }
+        };
+        if (desc.fillCells) draw(desc.fillCells);
+        if (desc.outlineCells) draw(desc.outlineCells);
+        ctx.globalAlpha = 1;
       }
 
       function getGridCellFromPointer(evt) {
@@ -6795,6 +7124,7 @@
             ? 'Hold <strong>Shift</strong> to snap to horizontal, vertical or 45°.'
             : 'Hold <strong>Shift</strong> while dragging for a perfect ' + (state.tool === 'rect' ? 'square.' : 'circle.');
         }
+        arrowOptions.hidden = state.tool !== 'line';
         if (state.tool === 'line') {
           shapePanelTitle.textContent = 'Line Options';
           shapeModeRow.hidden = true;
@@ -6890,6 +7220,191 @@
         flipH: 'Flipped horizontally',
         flipV: 'Flipped vertically'
       };
+
+      // ===== Clipboard: Ctrl+A / Ctrl+C / Ctrl+X / Ctrl+V =====
+      // Other apps get an enlarged, crisp PNG (like Download PNG). The app also keeps the exact
+      // 1:1 pixels, so pasting its own copy back in restores them without any scaling.
+      let internalClipboard = null; // { w, h, data: hex[], outW, outH }
+
+      /** Renders a w×h hex pixel array (optionally over a background) to an enlarged PNG blob. */
+      function pixelsToPngBlob(data, w, h, withBackground) {
+        const scale = Math.max(1, Math.min(16, Math.floor(512 / Math.max(w, h))));
+        const small = document.createElement('canvas');
+        small.width = w;
+        small.height = h;
+        const sctx = small.getContext('2d');
+        const img = sctx.createImageData(w, h);
+        for (let i = 0; i < data.length; i++) {
+          if (!data[i]) continue;
+          const c = hexToRgba(data[i]);
+          img.data[i * 4] = c.r;
+          img.data[i * 4 + 1] = c.g;
+          img.data[i * 4 + 2] = c.b;
+          img.data[i * 4 + 3] = c.a;
+        }
+        sctx.putImageData(img, 0, 0);
+        const out = document.createElement('canvas');
+        out.width = w * scale;
+        out.height = h * scale;
+        const octx = out.getContext('2d');
+        octx.imageSmoothingEnabled = false;
+        if (withBackground) fillBackground(octx, 0, 0, out.width, out.height);
+        octx.drawImage(small, 0, 0, out.width, out.height);
+        return { outW: out.width, outH: out.height, blobPromise: new Promise((res) => out.toBlob(res, 'image/png')) };
+      }
+
+      /** The whole picture's visible layers (with opacity, without background) as 1:1 hex pixels. */
+      function flattenedPicture() {
+        syncPixelBuffer();
+        const w = state.gridWidth;
+        const h = state.gridHeight;
+        const tmp = document.createElement('canvas');
+        tmp.width = w;
+        tmp.height = h;
+        const tctx = tmp.getContext('2d', { willReadFrequently: true });
+        tctx.drawImage(bufferCanvas, 0, 0);
+        const d = tctx.getImageData(0, 0, w, h).data;
+        const out = new Array(w * h).fill(null);
+        for (let i = 0; i < w * h; i++) {
+          if (d[i * 4 + 3] > 0) out[i] = rgbaToHex(d[i * 4], d[i * 4 + 1], d[i * 4 + 2], d[i * 4 + 3]);
+        }
+        return out;
+      }
+
+      async function copyToClipboard(cut) {
+        const sel = state.cutSelection && state.cutSelection.floating ? state.cutSelection : null;
+        if (cut && !sel) {
+          showStatus('Select an area first (Cut & Move tool or Ctrl+A), then press Ctrl+X.', 'info');
+          return;
+        }
+        let w;
+        let h;
+        let data;
+        let what;
+        if (sel) {
+          w = sel.w;
+          h = sel.h;
+          data = sel.data.slice();
+          what = 'the ' + w + ' × ' + h + ' selection';
+        } else {
+          w = state.gridWidth;
+          h = state.gridHeight;
+          data = flattenedPicture();
+          what = 'the whole picture';
+        }
+        // Other apps get the picture as seen (with its background); pasting back here gets just the art
+        const png = pixelsToPngBlob(data, w, h, !sel);
+        internalClipboard = { w, h, data, outW: png.outW, outH: png.outH };
+
+        let systemOk = false;
+        try {
+          if (navigator.clipboard && typeof navigator.clipboard.write === 'function' && typeof ClipboardItem === 'function') {
+            await navigator.clipboard.write([new ClipboardItem({ 'image/png': png.blobPromise })]);
+            systemOk = true;
+          }
+        } catch (_err) {
+          systemOk = false;
+        }
+
+        if (cut) {
+          // The selection was already lifted off the layer; dropping it completes the cut (Undo restores it)
+          state.cutSelection = null;
+          syncPixelBuffer();
+          updateActiveFrameThumbnail();
+          updateCutMoveButtons();
+          renderCanvas();
+          scheduleAutosave();
+        }
+        const verb = cut ? 'Cut ' : 'Copied ';
+        showStatus(verb + what + (systemOk ? '. Paste it here or in another app.' : '. Paste it here with Ctrl+V (this browser blocked copying to other apps).'), 'success');
+      }
+
+      function selectAll() {
+        if (!isActiveLayerEditable()) return;
+        stopPlayback();
+        if (state.tool !== 'cutmove') setTool('cutmove');
+        if (state.cutSelection && state.cutSelection.floating) commitCutSelection();
+        beginCutSelection(0, 0, state.gridWidth - 1, state.gridHeight - 1);
+        showStatus('Selected the whole layer. Copy (Ctrl+C), cut (Ctrl+X), move, rotate or flip it; press Enter to place.', 'info');
+      }
+
+      /** Turns a pasted image into hex pixels, shrinking it to fit the canvas if needed. */
+      async function imageFileToPixels(file) {
+        const url = URL.createObjectURL(file);
+        try {
+          const img = new Image();
+          img.src = url;
+          await img.decode();
+          const iw = img.naturalWidth;
+          const ih = img.naturalHeight;
+          if (internalClipboard && iw === internalClipboard.outW && ih === internalClipboard.outH) {
+            // Our own copy coming back: use the exact original pixels
+            return { w: internalClipboard.w, h: internalClipboard.h, data: internalClipboard.data.slice(), scaled: false };
+          }
+          const fit = Math.min(1, state.gridWidth / iw, state.gridHeight / ih);
+          const w = Math.max(1, Math.round(iw * fit));
+          const h = Math.max(1, Math.round(ih * fit));
+          const c = document.createElement('canvas');
+          c.width = w;
+          c.height = h;
+          const cctx = c.getContext('2d', { willReadFrequently: true });
+          cctx.imageSmoothingEnabled = fit < 1 && state.resampleMethod !== 'nearest';
+          cctx.drawImage(img, 0, 0, w, h);
+          const d = cctx.getImageData(0, 0, w, h).data;
+          const data = new Array(w * h).fill(null);
+          for (let i = 0; i < w * h; i++) {
+            if (d[i * 4 + 3] > 0) data[i] = rgbaToHex(d[i * 4], d[i * 4 + 1], d[i * 4 + 2], d[i * 4 + 3]);
+          }
+          return { w, h, data, scaled: fit < 1, iw, ih };
+        } finally {
+          URL.revokeObjectURL(url);
+        }
+      }
+
+      async function pasteImageFile(file) {
+        try {
+          if (!isActiveLayerEditable()) return;
+          const res = await imageFileToPixels(file);
+          stopPlayback();
+          cancelClearConfirmation();
+          if (state.tool !== 'cutmove') setTool('cutmove');
+          if (state.cutSelection && state.cutSelection.floating) commitCutSelection();
+          pushUndoSnapshot(); // Esc / Cancel takes the paste back out
+          state.cutSelection = {
+            x: Math.floor((state.gridWidth - res.w) / 2),
+            y: Math.floor((state.gridHeight - res.h) / 2),
+            w: res.w,
+            h: res.h,
+            data: res.data,
+            floating: true
+          };
+          updateCutMoveButtons();
+          renderCanvas();
+          scheduleAutosave();
+          showStatus(
+            (res.scaled
+              ? 'Pasted image shrunk from ' + res.iw + ' × ' + res.ih + ' to ' + res.w + ' × ' + res.h + ' to fit.'
+              : 'Pasted ' + res.w + ' × ' + res.h + ' image.') + ' Drag to position, then press Enter (Esc cancels).',
+            'info'
+          );
+        } catch (_err) {
+          showStatus('Could not paste that image.', 'warn');
+        }
+      }
+
+      document.addEventListener('paste', function (evt) {
+        const tag = evt.target && evt.target.tagName ? evt.target.tagName.toUpperCase() : '';
+        if (tag === 'INPUT' || tag === 'TEXTAREA') return; // normal text paste in fields
+        const items = evt.clipboardData ? Array.from(evt.clipboardData.items || []) : [];
+        const item = items.find((it) => it.kind === 'file' && it.type.startsWith('image/'));
+        if (!item) {
+          if (items.length) showStatus('The clipboard has no image to paste. Copy a picture first.', 'info');
+          return;
+        }
+        evt.preventDefault();
+        const file = item.getAsFile();
+        if (file) pasteImageFile(file);
+      });
 
       function transformSelection(op) {
         const sel = state.cutSelection;
@@ -7288,7 +7803,7 @@
 
       /**
        * Loads a local PNG/image file into the pixel grid.
-       * Preserves exact 1:1 grids (up to 128×128), recovers upscaled exports from this app,
+       * Preserves exact 1:1 grids (up to 512×512), recovers upscaled exports from this app,
        * or scales larger external images proportionally to fit the grid.
        */
       function importImageFile(file) {
@@ -7364,7 +7879,7 @@
 
               // Case 3: General image larger than MAX_DIM (or smaller than MIN_DIM) — scale proportionally
               if (!nextPixels) {
-                const maxFit = 64;
+                const maxFit = 256; // big photos open at up to 256 px on their longest side
                 const ratio = Math.min(maxFit / imgW, maxFit / imgH);
                 targetW = Math.max(MIN_DIM, Math.min(MAX_DIM, Math.round(imgW * ratio)));
                 targetH = Math.max(MIN_DIM, Math.min(MAX_DIM, Math.round(imgH * ratio)));
@@ -7531,6 +8046,7 @@
       // Pointer event listeners on canvas
       canvas.addEventListener('pointerdown', function (evt) {
         if (evt.button !== 0 && evt.button !== 2) return;
+        if (docLoading) return; // the saved drawing is still loading
         stopPlayback();
         cancelClearConfirmation();
         cachedCanvasRect = canvas.getBoundingClientRect();
@@ -7738,11 +8254,7 @@
         if (startCell && endCell) {
           if (state.pointerMode === 'line') {
             pushUndoSnapshot();
-            const basePts = getBresenhamLine(startCell.x, startCell.y, endCell.x, endCell.y);
-            const pts = [];
-            basePts.forEach((p) => {
-              getCircleCells(p.x, p.y, state.shapeThickness).forEach((cp) => pts.push(cp));
-            });
+            const pts = getLineToolCells(startCell.x, startCell.y, endCell.x, endCell.y);
             paintCells(pts, false);
             strokeModified = true;
           } else if (state.pointerMode === 'rect') {
@@ -7803,7 +8315,7 @@
 
       // Brush, shape, text, cutmove, crop control listeners
       brushSizeRange.addEventListener('input', function () {
-        const size = Math.max(1, Math.min(12, parseInt(brushSizeRange.value, 10) || 1));
+        const size = Math.max(1, Math.min(32, parseInt(brushSizeRange.value, 10) || 1));
         if (state.tool === 'eraser') {
           state.eraserSize = size;
         } else {
@@ -7834,6 +8346,26 @@
       shapeStrokeRange.addEventListener('input', function () {
         state.shapeThickness = Math.max(1, Math.min(6, parseInt(shapeStrokeRange.value, 10) || 1));
         shapeStrokeReadout.textContent = state.shapeThickness + 'px';
+      });
+
+      arrowToggle.addEventListener('change', function () {
+        state.arrowEnabled = arrowToggle.checked;
+        arrowSettings.hidden = !state.arrowEnabled;
+      });
+      arrowSizeRange.addEventListener('input', function () {
+        state.arrowSize = Math.max(2, Math.min(16, parseInt(arrowSizeRange.value, 10) || 5));
+        arrowSizeReadout.textContent = state.arrowSize + 'px';
+      });
+      arrowAngleRange.addEventListener('input', function () {
+        state.arrowAngle = Math.max(15, Math.min(60, parseInt(arrowAngleRange.value, 10) || 30));
+        arrowAngleReadout.textContent = state.arrowAngle + '°';
+      });
+      [arrowStyleLines, arrowStyleFilled].forEach((btn) => {
+        btn.addEventListener('click', function () {
+          state.arrowFilled = btn === arrowStyleFilled;
+          arrowStyleLines.setAttribute('aria-pressed', String(!state.arrowFilled));
+          arrowStyleFilled.setAttribute('aria-pressed', String(state.arrowFilled));
+        });
       });
 
       textInput.addEventListener('input', function () {
@@ -8240,20 +8772,138 @@
         return out;
       }
 
+      // ===== IndexedDB key/value store (autosave of the drawing) =====
+      const IDB_NAME = 'pixel-art-pwa';
+      const IDB_STORE = 'kv';
+      let idbPromise = null;
+
+      function idbOpen() {
+        if (idbPromise) return idbPromise;
+        idbPromise = new Promise((resolve, reject) => {
+          if (!('indexedDB' in window)) {
+            reject(new Error('IndexedDB unavailable'));
+            return;
+          }
+          const req = window.indexedDB.open(IDB_NAME, 1);
+          req.onupgradeneeded = () => req.result.createObjectStore(IDB_STORE);
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => reject(req.error);
+          req.onblocked = () => reject(new Error('IndexedDB blocked'));
+        });
+        idbPromise.catch(() => { idbPromise = null; });
+        return idbPromise;
+      }
+
+      function idbGet(key) {
+        return idbOpen().then((db) => new Promise((resolve, reject) => {
+          const req = db.transaction(IDB_STORE, 'readonly').objectStore(IDB_STORE).get(key);
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => reject(req.error);
+        }));
+      }
+
+      function idbPut(key, value) {
+        return idbOpen().then((db) => new Promise((resolve, reject) => {
+          const tx = db.transaction(IDB_STORE, 'readwrite');
+          tx.objectStore(IDB_STORE).put(value, key);
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+          tx.onabort = () => reject(tx.error || new Error('IndexedDB write aborted'));
+        }));
+      }
+
+      /**
+       * Compact pixel codec shared by .pixart files and autosave.
+       * bits 8 or 16: palette indices per pixel (0 = transparent, n = palette[n - 1], 16-bit little-endian);
+       * bits 32: raw RGBA bytes per pixel, used only when a drawing has more than 65,535 colors.
+       */
+      function encodeFramesCompact(frames, w, h) {
+        const paletteIndex = new Map();
+        const palette = [];
+        let tooManyColors = false;
+        scan: for (let f = 0; f < frames.length; f++) {
+          const layers = frames[f].layers;
+          for (let l = 0; l < layers.length; l++) {
+            const px = layers[l].pixels;
+            for (let i = 0; i < px.length; i++) {
+              const hex = px[i];
+              if (hex && !paletteIndex.has(hex)) {
+                if (palette.length >= 65535) {
+                  tooManyColors = true;
+                  break scan;
+                }
+                palette.push(hex);
+                paletteIndex.set(hex, palette.length);
+              }
+            }
+          }
+        }
+        const bits = tooManyColors ? 32 : (palette.length < 256 ? 8 : 16);
+        const n = w * h;
+        const rgbaCache = new Map();
+        const encodeLayer = (pixels) => {
+          let bytes;
+          if (bits === 8) {
+            bytes = new Uint8Array(n);
+            for (let i = 0; i < n; i++) bytes[i] = pixels[i] ? paletteIndex.get(pixels[i]) : 0;
+          } else if (bits === 16) {
+            bytes = new Uint8Array(n * 2);
+            for (let i = 0; i < n; i++) {
+              const v = pixels[i] ? paletteIndex.get(pixels[i]) : 0;
+              bytes[i * 2] = v & 255;
+              bytes[i * 2 + 1] = v >> 8;
+            }
+          } else {
+            bytes = new Uint8Array(n * 4);
+            for (let i = 0; i < n; i++) {
+              const hex = pixels[i];
+              if (!hex) continue;
+              let c = rgbaCache.get(hex);
+              if (!c) {
+                c = hexToRgba(hex);
+                rgbaCache.set(hex, c);
+              }
+              bytes[i * 4] = c.r;
+              bytes[i * 4 + 1] = c.g;
+              bytes[i * 4 + 2] = c.b;
+              bytes[i * 4 + 3] = c.a;
+            }
+          }
+          return bytes;
+        };
+        return {
+          palette: bits === 32 ? [] : palette,
+          bits,
+          frames: frames.map((f) => ({
+            activeLayer: f.activeLayerIndex,
+            layers: f.layers.map((l) => ({ name: l.name, visible: l.visible, opacity: l.opacity, bytes: encodeLayer(l.pixels) }))
+          }))
+        };
+      }
+
+      /** Decodes one layer's bytes back to hex pixels; returns null if the data doesn't fit the canvas. */
+      function decodeLayerBytes(bytes, bits, pal, w, h) {
+        const n = w * h;
+        if (!bytes || bytes.length !== n * (bits / 8)) return null;
+        const pixels = new Array(n);
+        if (bits === 32) {
+          for (let i = 0; i < n; i++) {
+            const a = bytes[i * 4 + 3];
+            pixels[i] = a > 0 ? rgbaToHex(bytes[i * 4], bytes[i * 4 + 1], bytes[i * 4 + 2], a) : null;
+          }
+        } else {
+          for (let i = 0; i < n; i++) {
+            const idx = bits === 8 ? bytes[i] : bytes[i * 2] | (bytes[i * 2 + 1] << 8);
+            pixels[i] = idx > 0 && idx <= pal.length ? pal[idx - 1] : null;
+          }
+        }
+        return pixels;
+      }
+
       async function buildProjectBlob() {
         const w = state.gridWidth;
         const h = state.gridHeight;
-        const frames = getSerializableFrames(); // includes any floating Cut & Move selection
-        const paletteIndex = new Map();
-        const palette = [];
-        frames.forEach((f) => f.layers.forEach((l) => l.pixels.forEach((hex) => {
-          if (hex && !paletteIndex.has(hex)) {
-            palette.push(hex);
-            paletteIndex.set(hex, palette.length);
-          }
-        })));
-        const indexBits = palette.length < 256 ? 8 : 16;
-
+        const enc = encodeFramesCompact(getSerializableFrames(), w, h); // includes any floating selection
         const doc = {
           format: PIXART_FORMAT,
           version: PIXART_VERSION,
@@ -8265,22 +8915,11 @@
           fps: state.fps,
           onionSkin: state.onionSkin,
           activeFrame: state.activeFrameIndex,
-          palette,
-          indexBits,
-          frames: frames.map((f) => ({
-            activeLayer: f.activeLayerIndex,
-            layers: f.layers.map((l) => {
-              let bytes;
-              if (indexBits === 8) {
-                bytes = new Uint8Array(w * h);
-                l.pixels.forEach((hex, i) => { bytes[i] = hex ? paletteIndex.get(hex) : 0; });
-              } else {
-                bytes = new Uint8Array(w * h * 2);
-                const view = new DataView(bytes.buffer);
-                l.pixels.forEach((hex, i) => view.setUint16(i * 2, hex ? paletteIndex.get(hex) : 0, true));
-              }
-              return { name: l.name, visible: l.visible, opacity: l.opacity, data: bytesToBase64(bytes) };
-            })
+          palette: enc.palette,
+          indexBits: enc.bits,
+          frames: enc.frames.map((f) => ({
+            activeLayer: f.activeLayer,
+            layers: f.layers.map((l) => ({ name: l.name, visible: l.visible, opacity: l.opacity, data: bytesToBase64(l.bytes) }))
           }))
         };
 
@@ -8320,20 +8959,14 @@
           throw new Error('The project color list is damaged.');
         }
         const pal = palette.map((c) => c.toUpperCase());
-        const bits = doc.indexBits === 16 ? 16 : 8;
+        const bits = doc.indexBits === 32 ? 32 : (doc.indexBits === 16 ? 16 : 8);
         if (!Array.isArray(doc.frames) || doc.frames.length < 1) throw new Error('The project has no frames.');
 
         const frames = doc.frames.slice(0, MAX_FRAMES).map((rf) => {
           if (!rf || !Array.isArray(rf.layers) || rf.layers.length < 1) throw new Error('A frame in the project is damaged.');
           const layers = rf.layers.slice(0, MAX_LAYERS).map((rl, li) => {
-            const bytes = base64ToBytes(String(rl && rl.data || ''));
-            if (bytes.length !== w * h * (bits / 8)) throw new Error('A layer in the project is damaged.');
-            const view = new DataView(bytes.buffer);
-            const pixels = new Array(w * h);
-            for (let i = 0; i < w * h; i++) {
-              const idx = bits === 8 ? bytes[i] : view.getUint16(i * 2, true);
-              pixels[i] = idx > 0 && idx <= pal.length ? pal[idx - 1] : null;
-            }
+            const pixels = decodeLayerBytes(base64ToBytes(String(rl && rl.data || '')), bits, pal, w, h);
+            if (!pixels) throw new Error('A layer in the project is damaged.');
             const layer = createLayer(
               typeof rl.name === 'string' && rl.name.trim() ? rl.name.trim().slice(0, 24) : 'Layer ' + (li + 1), w, h, pixels
             );
@@ -8636,6 +9269,20 @@
           return;
         }
 
+        if ((evt.metaKey || evt.ctrlKey) && !evt.shiftKey && !evt.altKey) {
+          const k = evt.key.toLowerCase();
+          if (k === 'a') {
+            evt.preventDefault();
+            selectAll();
+            return;
+          }
+          if (k === 'c' || k === 'x') {
+            evt.preventDefault();
+            copyToClipboard(k === 'x');
+            return;
+          }
+        }
+
         if ((evt.metaKey || evt.ctrlKey) && evt.key.toLowerCase() === 'z') {
           evt.preventDefault();
           if (evt.shiftKey) redo();
@@ -8678,6 +9325,11 @@
         }
       });
 
+      // The grid is drawn only for the visible area, so redraw it as the canvas scrolls
+      viewportScroll.addEventListener('scroll', function () {
+        requestRender(); // only the visible part is drawn, so redraw what scrolls into view
+      }, { passive: true });
+
       window.addEventListener('resize', function () {
         const before = document.body.className;
         applyLayoutDensity();
@@ -8716,6 +9368,7 @@
         state.activeFrameIndex = 0;
         syncActiveFrameRefs();
         const restoredArtwork = loadFromStorage();
+        docLoading = pendingIdbRestore; // blocks autosave and drawing until the saved drawing is back
         syncPixelBuffer();
         syncOnionBuffer();
         widthInput.value = String(state.gridWidth);
@@ -8757,6 +9410,12 @@
 
         if (restoredArtwork) {
           showStatus('Restored your saved canvas from browser storage.', 'info');
+        }
+        if (pendingIdbRestore) {
+          restoreDocFromIdb();
+        } else if (legacyMigrationPending) {
+          // One-time move of an older save (pixels stored in localStorage) into IndexedDB
+          window.setTimeout(saveToStorage, 0);
         }
       }
 
