@@ -897,7 +897,7 @@
     .canvas-handle::after {
       content: "";
       position: absolute;
-      inset: -7px;
+      inset: -4px;
     }
 
     .canvas-handle:hover,
@@ -906,14 +906,16 @@
       border-color: #ffffff;
     }
 
-    .canvas-handle-nw { top: -5px; left: -5px; cursor: nwse-resize; }
-    .canvas-handle-n  { top: -5px; left: 50%; transform: translateX(-50%); cursor: ns-resize; }
-    .canvas-handle-ne { top: -5px; right: -5px; cursor: nesw-resize; }
-    .canvas-handle-e  { top: 50%; right: -5px; transform: translateY(-50%); cursor: ew-resize; }
-    .canvas-handle-se { bottom: -5px; right: -5px; cursor: nwse-resize; }
-    .canvas-handle-s  { bottom: -5px; left: 50%; transform: translateX(-50%); cursor: ns-resize; }
-    .canvas-handle-sw { bottom: -5px; left: -5px; cursor: nesw-resize; }
-    .canvas-handle-w  { top: 50%; left: -5px; transform: translateY(-50%); cursor: ew-resize; }
+    /* Handles sit just outside the 2px frame border, and their -4px hit area stops at the
+       border, so they never cover canvas pixels (corner/edge pixels stay paintable at 1x). */
+    .canvas-handle-nw { top: -12px; left: -12px; cursor: nwse-resize; }
+    .canvas-handle-n  { top: -12px; left: 50%; transform: translateX(-50%); cursor: ns-resize; }
+    .canvas-handle-ne { top: -12px; right: -12px; cursor: nesw-resize; }
+    .canvas-handle-e  { top: 50%; right: -12px; transform: translateY(-50%); cursor: ew-resize; }
+    .canvas-handle-se { bottom: -12px; right: -12px; cursor: nwse-resize; }
+    .canvas-handle-s  { bottom: -12px; left: 50%; transform: translateX(-50%); cursor: ns-resize; }
+    .canvas-handle-sw { bottom: -12px; left: -12px; cursor: nesw-resize; }
+    .canvas-handle-w  { top: 50%; left: -12px; transform: translateY(-50%); cursor: ew-resize; }
 
     /* Live dashed preview box while dragging a canvas edge/corner handle */
     .canvas-resize-preview {
@@ -1895,6 +1897,17 @@
           </select>
         </div>
 
+        <div class="field-row" style="margin-bottom: 8px;">
+          <label for="bg-select">Background</label>
+          <select id="bg-select" class="select-control" aria-label="Canvas background">
+            <option value="transparent">Transparent</option>
+            <option value="#FFFFFF" selected>White</option>
+            <option value="#000000">Black</option>
+            <option value="custom">Custom…</option>
+          </select>
+          <input id="bg-color-input" type="color" value="#ffffff" class="custom-color-input" aria-label="Custom background color" title="Custom background color" hidden />
+        </div>
+
         <div class="action-row" style="margin-bottom: 12px;">
           <button id="apply-size-btn" type="button" class="btn-mini btn-mini-accent">Resize / Set Grid</button>
         </div>
@@ -2007,6 +2020,7 @@
 
       <div class="stage-footer">
         <span>Grid: <strong id="grid-label">16 × 16</strong></span>
+        <span>Background: <strong id="footer-bg-label">White</strong></span>
         <span>Zoom: <strong id="footer-zoom-label">1x</strong></span>
         <span>Storage: <strong id="autosave-status">Saved locally</strong></span>
         <span>Shortcuts: <strong>B</strong> Pencil • <strong>P</strong> Brush • <strong>E</strong> Eraser • <strong>G</strong> Fill • <strong>I</strong> Eyedropper • <strong>Esc</strong> Cancel</span>
@@ -2121,6 +2135,7 @@
         zoom: 1, // 1..8
         showGrid: true,
         showTargetPreview: true,
+        background: '#FFFFFF', // 'transparent' | '#RRGGBB' — drawn under all layers, never stored as pixels
 
         // Pointer / stroke state
         isPointerDown: false,
@@ -2270,6 +2285,9 @@
       const canvas = document.getElementById('pixel-canvas');
       const ctx = canvas.getContext('2d', { alpha: true });
       const gridLabel = document.getElementById('grid-label');
+      const bgSelect = document.getElementById('bg-select');
+      const bgColorInput = document.getElementById('bg-color-input');
+      const footerBgLabel = document.getElementById('footer-bg-label');
       const autosaveStatus = document.getElementById('autosave-status');
 
       // Offscreen 1:1 pixel buffer so committed pixels blit in a single GPU drawImage call
@@ -2790,6 +2808,59 @@
       }
 
       // Animation Timeline helpers
+      // Canvas background helpers (document-level setting, not pixel data)
+      const BG_PRESETS = { '#FFFFFF': 'White', '#000000': 'Black' };
+
+      function hasBackground() {
+        return state.background !== 'transparent';
+      }
+
+      function fillBackground(targetCtx, x, y, w, h) {
+        if (!hasBackground()) return;
+        targetCtx.save();
+        targetCtx.globalAlpha = 1;
+        targetCtx.fillStyle = state.background;
+        targetCtx.fillRect(x, y, w, h);
+        targetCtx.restore();
+      }
+
+      function syncBackgroundUI() {
+        const bg = state.background;
+        if (bg === 'transparent' || BG_PRESETS[bg]) {
+          bgSelect.value = bg;
+          bgColorInput.hidden = true;
+        } else {
+          bgSelect.value = 'custom';
+          bgColorInput.hidden = false;
+          bgColorInput.value = bg.toLowerCase();
+        }
+        footerBgLabel.textContent = bg === 'transparent' ? 'Transparent' : (BG_PRESETS[bg] || bg);
+      }
+
+      function refreshAllFrameThumbnails() {
+        if (!framesStripEl) return;
+        framesStripEl.querySelectorAll('.frame-card').forEach((card) => {
+          const idx = parseInt(card.dataset.frameIndex, 10);
+          const thumb = card.querySelector('canvas');
+          if (state.frames[idx]) drawFrameThumbnail(thumb, state.frames[idx]);
+        });
+      }
+
+      function setBackground(next, recordUndo) {
+        const value = next === 'transparent' ? 'transparent' : String(next).toUpperCase();
+        if (value !== 'transparent' && !/^#[0-9A-F]{6}$/.test(value)) return;
+        if (value === state.background) {
+          syncBackgroundUI();
+          return;
+        }
+        if (recordUndo) pushUndoSnapshot();
+        state.background = value;
+        syncBackgroundUI();
+        refreshAllFrameThumbnails();
+        renderCanvas();
+        scheduleAutosave();
+      }
+
       function drawFrameThumbnail(thumbCanvas, frame) {
         if (!thumbCanvas || !frame) return;
         const w = state.gridWidth;
@@ -2800,6 +2871,13 @@
         }
         const tctx = thumbCanvas.getContext('2d', { alpha: true });
         drawLayersToContext(tctx, frame.layers, w, h);
+        if (hasBackground()) {
+          tctx.save();
+          tctx.globalCompositeOperation = 'destination-over';
+          tctx.fillStyle = state.background;
+          tctx.fillRect(0, 0, w, h);
+          tctx.restore();
+        }
       }
 
       function updateActiveFrameThumbnail() {
@@ -3107,6 +3185,7 @@
           tempCanvas.height = h;
           const tctx = tempCanvas.getContext('2d', { alpha: true });
 
+          fillBackground(octx, 0, 0, outCanvas.width, outCanvas.height);
           for (let f = 0; f < count; f++) {
             drawLayersToContext(tctx, state.frames[f].layers, w, h);
             octx.drawImage(tempCanvas, f * w * scale, 0, w * scale, h * scale);
@@ -3234,6 +3313,7 @@
             zoom: state.zoom,
             showGrid: state.showGrid,
             showTargetPreview: state.showTargetPreview,
+            background: state.background,
             savedAt: Date.now()
           };
           window.localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
@@ -3376,6 +3456,11 @@
           }
           if (typeof parsed.showTargetPreview === 'boolean') {
             state.showTargetPreview = parsed.showTargetPreview;
+          }
+          if (typeof parsed.background === 'string' && /^#[0-9A-Fa-f]{6}$/.test(parsed.background)) {
+            state.background = parsed.background.toUpperCase();
+          } else {
+            state.background = 'transparent';
           }
 
           return hasArtwork || restoredFrames.length > 1;
@@ -4026,6 +4111,7 @@
 
       function captureSnapshot() {
         return {
+          background: state.background,
           gridWidth: state.gridWidth,
           gridHeight: state.gridHeight,
           activeFrameIndex: state.activeFrameIndex,
@@ -4069,6 +4155,10 @@
           }))
         }));
         state.activeFrameIndex = Math.max(0, Math.min(state.frames.length - 1, snap.activeFrameIndex || 0));
+        if (typeof snap.background === 'string') {
+          state.background = snap.background;
+          syncBackgroundUI();
+        }
         syncActiveFrameRefs();
         state.cutSelection = null;
         state.cropRect = null;
@@ -4264,6 +4354,9 @@
         const cellH = cellCss;
 
         ctx.clearRect(0, 0, width, height);
+
+        // 0a. Canvas background color (beneath onion skin and all layers)
+        fillBackground(ctx, 0, 0, width, height);
 
         // 0. Optional onion skin of previous frame when paused
         if (!state.isPlaying && state.onionSkin && state.activeFrameIndex > 0) {
@@ -4735,6 +4828,9 @@
           const opaqueHex = rgbToHex(r, g, b);
           setActiveColor(opaqueHex);
           showStatus('Picked color ' + opaqueHex + '.', 'info');
+        } else if (hasBackground()) {
+          setActiveColor(state.background);
+          showStatus('Picked background color ' + state.background + '.', 'info');
         } else {
           showStatus('That pixel is transparent—active color kept as ' + state.color + '.', 'info');
         }
@@ -5028,6 +5124,7 @@
           outCanvas.height = state.gridHeight * scale;
           const octx = outCanvas.getContext('2d');
           octx.imageSmoothingEnabled = false;
+          fillBackground(octx, 0, 0, outCanvas.width, outCanvas.height);
           octx.drawImage(bufferCanvas, 0, 0, outCanvas.width, outCanvas.height);
 
           const url = outCanvas.toDataURL('image/png');
@@ -5194,6 +5291,8 @@
             state.gridHeight = targetH;
             state.frames = [createFrame(targetW, targetH, [createLayer('Layer 1', targetW, targetH, nextPixels)], 0)];
             state.activeFrameIndex = 0;
+            state.background = 'transparent';
+            syncBackgroundUI();
             syncActiveFrameRefs();
             state.cutSelection = null;
             state.cropRect = null;
@@ -5652,6 +5751,31 @@
         state.resampleMethod = resampleSelect.value;
       });
 
+      bgSelect.addEventListener('change', function () {
+        cancelClearConfirmation();
+        if (bgSelect.value === 'custom') {
+          bgColorInput.hidden = false;
+          bgColorInput.click();
+        } else {
+          setBackground(bgSelect.value, true);
+        }
+      });
+
+      // One undo step per color-picker session rather than one per drag tick
+      let bgPickerUndoPending = true;
+      bgColorInput.addEventListener('input', function () {
+        const next = bgColorInput.value.toUpperCase();
+        if (next === state.background) return;
+        if (bgPickerUndoPending) {
+          pushUndoSnapshot();
+          bgPickerUndoPending = false;
+        }
+        setBackground(next, false);
+      });
+      bgColorInput.addEventListener('change', function () {
+        bgPickerUndoPending = true;
+      });
+
       zoomSlider.addEventListener('input', function () {
         cancelClearConfirmation();
         setZoom(zoomSlider.value);
@@ -5839,6 +5963,7 @@
         syncPresetSelectToDimensions(state.gridWidth, state.gridHeight);
         gridToggle.checked = state.showGrid;
         previewToggle.checked = state.showTargetPreview;
+        syncBackgroundUI();
         buildPalette();
         setActiveColor(state.color);
         renderLayersUI();

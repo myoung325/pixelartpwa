@@ -40,6 +40,7 @@ No download or account is needed. Install it straight from the browser:
 
 ### Canvas, Import & Export
 * **Flexible Grid Sizes:** Quick presets (`16×16`, `24×24`, `32×32`, `48×48`, `64×64`) or custom dimensions from `4×4` up to `128×128`.
+* **Canvas Background:** Start on **White** (default), **Black**, a **Custom** color, or **Transparent**. The background sits beneath every layer and frame, so onion skinning and the eraser work naturally, and it is included in PNG and sprite sheet exports unless set to Transparent.
 * **Resampling Methods:** Resize artwork using **Nearest Neighbor**, **Linear (Bilinear)**, or **Cubic (Bicubic)** interpolation.
 * **Viewport & Themes:** `1×` to `8×` zoom with scrollable stage, toggleable grid lines, hover pixel-target preview, Light/Dark themes, and 40-step Undo/Redo history.
 * **PNG Import & Export:** Export crisp upscaled PNGs (**Download PNG**) or reload saved artwork (**Load PNG**)—automatically detecting native grids and integer-upscaled exports.
