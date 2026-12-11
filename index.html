@@ -2083,6 +2083,211 @@
         flex-shrink: 0;
       }
     }
+
+    .shortcuts-btn {
+      display: none;
+      width: 24px;
+      padding: 0;
+    }
+
+    .shortcuts-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+      color: var(--text-secondary);
+    }
+
+    .shortcuts-table td {
+      padding: 6px 4px;
+      border-bottom: 1px solid var(--border-subtle);
+      vertical-align: top;
+    }
+
+    .shortcuts-table td:first-child {
+      white-space: nowrap;
+      width: 42%;
+    }
+
+    kbd {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 4px;
+      border: 1px solid var(--border-strong);
+      background-color: var(--bg-subtle);
+      color: var(--text-primary);
+    }
+
+    /* ===== Compact layout (Settings > Layout, or Auto on windows under 800px tall) ===== */
+    body.compact .topbar {
+      padding: 6px 12px;
+    }
+
+    body.compact .brand-icon {
+      width: 30px;
+      height: 30px;
+    }
+
+    body.compact .brand-title {
+      font-size: 1rem;
+    }
+
+    body.compact .btn-ghost,
+    body.compact .btn-primary,
+    body.compact .btn-clear,
+    body.compact .project-name-input {
+      min-height: 32px;
+      padding-top: 4px;
+      padding-bottom: 4px;
+    }
+
+    body.compact .btn-icon,
+    body.compact .btn-collapsible {
+      min-width: 32px;
+    }
+
+    body.compact .workspace {
+      padding: 10px 12px;
+      gap: 12px;
+    }
+
+    body.compact .sidebar {
+      padding: 10px;
+      gap: 9px;
+    }
+
+    body.compact .section-box {
+      padding-top: 8px;
+    }
+
+    body.compact .section-heading {
+      margin-bottom: 6px;
+    }
+
+    body.compact .tools-grid {
+      gap: 5px;
+    }
+
+    body.compact .tool-btn {
+      height: 33px;
+    }
+
+    body.compact .panel-toggle-row {
+      margin-top: 6px;
+    }
+
+    body.compact .panel-toggle-btn {
+      height: 28px;
+    }
+
+    body.compact .options-panel {
+      margin-top: 8px;
+      padding: 8px;
+      gap: 6px;
+    }
+
+    body.compact .palette-header {
+      margin-bottom: 6px;
+    }
+
+    body.compact .palette-grid {
+      gap: 3px;
+    }
+
+    body.compact .palette-grid .swatch-btn,
+    body.compact .palette-grid .swatch-empty {
+      height: 21px;
+    }
+
+    body.compact .active-color-bar {
+      margin-top: 6px;
+      padding: 3px 6px 3px 10px;
+    }
+
+    body.compact .bg-row {
+      margin-top: 6px;
+    }
+
+    body.compact .custom-color-input {
+      width: 22px;
+      height: 22px;
+    }
+
+    body.compact .select-control {
+      min-height: 30px;
+      padding-top: 4px;
+      padding-bottom: 4px;
+    }
+
+    body.compact .layers-header {
+      margin-bottom: 5px;
+    }
+
+    body.compact .layers-list {
+      max-height: 104px;
+      margin-bottom: 6px;
+    }
+
+    body.compact .layer-item {
+      padding: 3px 6px;
+    }
+
+    body.compact .layer-actions-bar {
+      margin-bottom: 6px;
+    }
+
+    body.compact .layer-act-btn {
+      height: 25px;
+    }
+
+    body.compact .stage {
+      padding: 10px 12px;
+    }
+
+    body.compact .stage-footer {
+      margin-bottom: 8px;
+    }
+
+    body.compact .shortcuts-line {
+      display: none;
+    }
+
+    body.compact .shortcuts-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    body.compact .viewport-scroll {
+      padding: 12px;
+    }
+
+    body.compact .timeline-panel {
+      margin-top: 8px;
+      padding: 6px 10px;
+      gap: 6px;
+    }
+
+    body.compact .timeline-btn {
+      min-height: 26px;
+      padding: 3px 8px;
+    }
+
+    body.compact .frames-strip {
+      padding: 2px 2px 4px;
+    }
+
+    body.compact .frame-card {
+      width: 44px;
+      padding: 3px;
+      gap: 2px;
+    }
+
+    body.compact .frame-thumb-wrap {
+      width: 32px;
+      height: 32px;
+    }
   </style>
 </head>
 <body>
@@ -2336,6 +2541,14 @@
           <div class="toggle-row">
             <label for="preview-toggle" class="toggle-label">Preview Modified Pixels</label>
             <input id="preview-toggle" type="checkbox" checked class="toggle-checkbox" />
+          </div>
+          <div class="field-row">
+            <label for="layout-select" title="Comfortable: roomy. Compact: tighter, for shorter screens like Chromebooks. Auto: compact when the window is under 800px tall">Layout</label>
+            <select id="layout-select" class="select-control" aria-label="Layout density">
+              <option value="auto" selected>Auto</option>
+              <option value="comfortable">Roomy</option>
+              <option value="compact">Compact</option>
+            </select>
           </div>
           <div class="field-row">
             <label for="canvas-align-select" title="Canvas position in the work area">Position</label>
@@ -2632,7 +2845,8 @@
         <span>Background: <strong id="footer-bg-label">White</strong></span>
         <span id="footer-frame-wrap" hidden>Frame: <strong id="footer-frame-label">1 / 1</strong></span>
         <span title="Your drawing is autosaved in this browser">Storage: <strong id="autosave-status" class="autosave-status">Saved</strong></span>
-        <span>Shortcuts: <strong>B</strong> Pencil • <strong>P</strong> Brush • <strong>E</strong> Eraser • <strong>G</strong> Fill • <strong>I</strong> Eyedropper • <strong>Esc</strong> Cancel</span>
+        <button id="shortcuts-btn" type="button" class="zoom-fit-btn shortcuts-btn" title="Keyboard shortcuts" aria-label="Show keyboard shortcuts">?</button>
+        <span class="shortcuts-line">Shortcuts: <strong>B</strong> Pencil • <strong>P</strong> Brush • <strong>E</strong> Eraser • <strong>G</strong> Fill • <strong>I</strong> Eyedropper • <strong>Esc</strong> Cancel</span>
       </div>
 
       <div class="canvas-area">
@@ -2739,6 +2953,32 @@
         <button id="new-save-first-btn" type="button" class="btn-ghost">Save Current First</button>
         <button id="new-create-btn" type="button" class="btn-primary">Create</button>
       </div>
+    </div>
+  </div>
+
+  <!-- Keyboard Shortcuts Dialog -->
+  <div id="shortcuts-overlay" class="about-backdrop" role="dialog" aria-modal="true" aria-labelledby="shortcuts-modal-title" aria-hidden="true">
+    <div class="about-panel">
+      <div class="about-header">
+        <h2 id="shortcuts-modal-title">Keyboard Shortcuts</h2>
+        <button id="shortcuts-close-btn" type="button" class="btn-ghost">Close</button>
+      </div>
+      <table class="shortcuts-table">
+        <tbody>
+          <tr><td><kbd>B</kbd></td><td>Pencil</td></tr>
+          <tr><td><kbd>P</kbd></td><td>Paint brush</td></tr>
+          <tr><td><kbd>U</kbd></td><td>Blur brush</td></tr>
+          <tr><td><kbd>E</kbd></td><td>Eraser (or right-click with any tool)</td></tr>
+          <tr><td><kbd>G</kbd></td><td>Fill bucket</td></tr>
+          <tr><td><kbd>I</kbd></td><td>Eyedropper</td></tr>
+          <tr><td><kbd>Shift</kbd> + drag</td><td>Perfect circle, square, or 45° line</td></tr>
+          <tr><td><kbd>Ctrl</kbd> + <kbd>Z</kbd> / <kbd>Y</kbd></td><td>Undo / Redo</td></tr>
+          <tr><td><kbd>Ctrl</kbd> + <kbd>S</kbd></td><td>Save project (<kbd>Shift</kbd> for Save As)</td></tr>
+          <tr><td><kbd>Ctrl</kbd> + <kbd>O</kbd></td><td>Open a project or image</td></tr>
+          <tr><td><kbd>Enter</kbd></td><td>Place a moved selection or apply a crop</td></tr>
+          <tr><td><kbd>Esc</kbd></td><td>Cancel the current action</td></tr>
+        </tbody>
+      </table>
     </div>
   </div>
 
@@ -2860,9 +3100,10 @@
         showGrid: true,
         gridColor: 'auto', // 'auto' (contrasts with each pixel) | '#RRGGBB'
         showTargetPreview: true,
+        zoomIsFit: false, // true while the zoom was chosen by Fit (re-fit when the canvas area changes size)
         background: '#FFFFFF', // 'transparent' | '#RRGGBB' — drawn under all layers, never stored as pixels
         // Sidebar layout preferences (persisted separately from the drawing)
-        ui: { settingsOpen: false, animationOpen: false, layersOpen: true, colorsAdvanced: false, notifications: true, customColors: [], customColorMode: 'replace', cursorStyle: 'crosshair', canvasAlign: 'center' },
+        ui: { settingsOpen: false, animationOpen: false, layersOpen: true, colorsAdvanced: false, notifications: true, customColors: [], customColorMode: 'replace', cursorStyle: 'crosshair', canvasAlign: 'center', layoutDensity: 'auto' },
         // Base color for the advanced shade explorer (HSL, so hue shifts don't drift)
         colorBase: { h: 0, s: 0, l: 0 },
 
@@ -3067,6 +3308,27 @@
       const customModeSelect = document.getElementById('custom-mode-select');
       const cursorSelect = document.getElementById('cursor-select');
       const canvasAlignSelect = document.getElementById('canvas-align-select');
+      const layoutSelect = document.getElementById('layout-select');
+      const shortcutsOverlay = document.getElementById('shortcuts-overlay');
+      const COMPACT_AUTO_HEIGHT = 800; // Auto layout goes compact below this window height
+
+      function isCompactLayout() {
+        const d = state.ui.layoutDensity;
+        return d === 'compact' || (d === 'auto' && window.innerHeight < COMPACT_AUTO_HEIGHT);
+      }
+
+      /** Applies compact/roomy styling; re-fits the canvas if the user is on Fit zoom. */
+      function applyLayoutDensity() {
+        const compact = isCompactLayout();
+        if (document.body.classList.contains('compact') === compact) return;
+        document.body.classList.toggle('compact', compact);
+        if (isInitialized) window.requestAnimationFrame(refitIfFitting);
+      }
+
+      function refitIfFitting() {
+        if (state.zoomIsFit) fitZoom();
+        else syncCanvasResolution();
+      }
       const customModeNote = document.getElementById('custom-mode-note');
       let selectedCustomSlot = null; // index of the custom slot the active color came from
       let customSlotCursor = 0; // round-robin slot to overwrite when all slots are full
@@ -4248,6 +4510,7 @@
             theme: state.theme,
             color: state.color,
             zoomScale: state.zoom,
+            zoomFit: state.zoomIsFit,
             showGrid: state.showGrid,
             gridColor: state.gridColor,
             showTargetPreview: state.showTargetPreview,
@@ -4390,6 +4653,7 @@
           if (Number.isInteger(parsed.zoomScale) && parsed.zoomScale >= 1 && parsed.zoomScale <= 64) {
             state.zoom = parsed.zoomScale;
             hasSavedZoom = true;
+            state.zoomIsFit = parsed.zoomFit === true;
           } else if (Number.isInteger(parsed.zoom) && parsed.zoom >= 1 && parsed.zoom <= 8) {
             // Older saves stored 1..8 where each step was 8 screen pixels per drawing pixel
             state.zoom = parsed.zoom * 8;
@@ -6003,6 +6267,9 @@
               .slice(0, CUSTOM_SLOTS)
               .map((c) => (typeof c === 'string' && /^#[0-9A-Fa-f]{6}$/.test(c) ? c.toUpperCase() : null));
           }
+          if (['auto', 'comfortable', 'compact'].indexOf(parsed.layoutDensity) !== -1) {
+            state.ui.layoutDensity = parsed.layoutDensity;
+          }
           if (parsed.canvasAlign === 'center' || parsed.canvasAlign === 'left') {
             state.ui.canvasAlign = parsed.canvasAlign;
           }
@@ -6039,6 +6306,8 @@
         cursorSelect.value = ui.cursorStyle;
         canvasAlignSelect.value = ui.canvasAlign;
         viewportScroll.classList.toggle('canvas-align-left', ui.canvasAlign === 'left');
+        layoutSelect.value = ui.layoutDensity;
+        applyLayoutDensity();
         customModeNote.textContent = ui.customColorMode === 'replace'
           ? 'A new color replaces the custom slot you have selected (or fills an empty slot).'
           : 'New colors are added on the left and older ones shift right.';
@@ -6316,8 +6585,11 @@
       /** Picks the largest zoom step that shows the whole canvas in the visible area. */
       function fitZoom() {
         // Room inside the canvas well, minus its padding, the frame border and the resize handles
-        const availW = viewportScroll.clientWidth - 40 - 4 - 28;
-        const availH = viewportScroll.clientHeight - 40 - 4 - 28;
+        const cs = getComputedStyle(viewportScroll);
+        const padX = (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0);
+        const padY = (parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.paddingBottom) || 0);
+        const availW = viewportScroll.clientWidth - padX - 4 - 28;
+        const availH = viewportScroll.clientHeight - padY - 4 - 28;
         if (availW <= 0 || availH <= 0) {
           setZoom(state.zoom);
           return;
@@ -6328,6 +6600,12 @@
           if (state.gridWidth * z <= availW && state.gridHeight * z <= availH) best = z;
         }
         setZoom(best);
+        state.zoomIsFit = true;
+      }
+
+      function canvasFitsViewport() {
+        const r = canvasWrapper.getBoundingClientRect();
+        return r.width <= viewportScroll.clientWidth && r.height <= viewportScroll.clientHeight;
       }
 
       function detectCropHandle(cell, rect) {
@@ -7263,7 +7541,11 @@
         const next = !state.ui.animationOpen;
         if (!next) stopPlayback();
         setUiPref('animationOpen', next);
-        renderCanvas();
+        // The canvas area changes height: re-fit if on Fit zoom, or shrink if the canvas no longer fits
+        window.requestAnimationFrame(function () {
+          if (state.zoomIsFit || !canvasFitsViewport()) fitZoom();
+          else renderCanvas();
+        });
       });
 
       layersToggleBtn.addEventListener('click', function () {
@@ -7324,16 +7606,19 @@
       zoomSlider.addEventListener('input', function () {
         cancelClearConfirmation();
         setZoom(ZOOM_STEPS[parseInt(zoomSlider.value, 10) || 0]);
+        state.zoomIsFit = false;
       });
 
       zoomOutBtn.addEventListener('click', function () {
         cancelClearConfirmation();
         stepZoom(-1);
+        state.zoomIsFit = false;
       });
 
       zoomInBtn.addEventListener('click', function () {
         cancelClearConfirmation();
         stepZoom(1);
+        state.zoomIsFit = false;
       });
 
       document.getElementById('zoom-fit-btn').addEventListener('click', function () {
@@ -7350,6 +7635,24 @@
           if (btn.dataset.scope === 'selection') transformSelection(btn.dataset.transform);
           else transformImage(btn.dataset.transform);
         });
+      });
+
+      layoutSelect.addEventListener('change', function () {
+        setUiPref('layoutDensity', layoutSelect.value);
+      });
+
+      function closeShortcuts() {
+        shortcutsOverlay.classList.remove('open');
+        shortcutsOverlay.setAttribute('aria-hidden', 'true');
+      }
+      document.getElementById('shortcuts-btn').addEventListener('click', function () {
+        shortcutsOverlay.classList.add('open');
+        shortcutsOverlay.setAttribute('aria-hidden', 'false');
+        document.getElementById('shortcuts-close-btn').focus();
+      });
+      document.getElementById('shortcuts-close-btn').addEventListener('click', closeShortcuts);
+      shortcutsOverlay.addEventListener('click', function (evt) {
+        if (evt.target === shortcutsOverlay) closeShortcuts();
       });
 
       canvasAlignSelect.addEventListener('change', function () {
@@ -7860,6 +8163,10 @@
           closeNewDialog();
           return;
         }
+        if (evt.key === 'Escape' && shortcutsOverlay.classList.contains('open')) {
+          closeShortcuts();
+          return;
+        }
         const tag = evt.target && evt.target.tagName ? evt.target.tagName.toUpperCase() : '';
         if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') {
           return;
@@ -7908,7 +8215,9 @@
       });
 
       window.addEventListener('resize', function () {
-        syncCanvasResolution();
+        const before = document.body.classList.contains('compact');
+        applyLayoutDensity();
+        if (before === document.body.classList.contains('compact')) refitIfFitting();
       });
 
       // Flush any pending autosave immediately if the user refreshes or closes the tab
@@ -7959,8 +8268,8 @@
         setTheme(state.theme);
         setProjectName(state.projectName);
         isInitialized = true;
-        if (!hasSavedZoom) {
-          // First run: open the canvas as large as fits
+        if (!hasSavedZoom || state.zoomIsFit) {
+          // First run, or last session was on Fit: fit to this window (it may be a different size)
           window.requestAnimationFrame(fitZoom);
         }
 
