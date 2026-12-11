@@ -2,7 +2,7 @@
 
 **Pixel Art PWA** is an installable, offline-ready, privacy-first pixel art editor designed for classrooms, students, and staff. Built with vanilla HTML, CSS, and JavaScript with zero external dependencies, it runs 100% locally in the browser—supporting layers, frame-by-frame animation, sprite sheet exports, and automatic local saving.
 
-Developed by Mike Young for the **DeForest Area School District** using **Gemini**.
+Developed by Mike Young for the **DeForest Area School District** using **Gemini** and **Claude**.
 
 ---
 
