@@ -872,8 +872,37 @@
 
     .palette-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(26px, 1fr));
-      gap: 6px;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 4px;
+    }
+
+    .palette-grid .swatch-btn {
+      height: 25px;
+      border-radius: 6px;
+    }
+
+    /* Row 4: remembered custom colors; empty slots open the color picker */
+    .palette-grid .swatch-empty {
+      height: 25px;
+      border-radius: 6px;
+      border: 1px dashed var(--border-strong);
+      background-color: transparent;
+      color: var(--text-muted);
+      font-size: 0.8125rem;
+      font-weight: 700;
+      line-height: 1;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .palette-grid .swatch-empty:hover {
+      border-color: var(--accent);
+      color: var(--accent-text);
+    }
+
+    .palette-row-gap {
+      grid-column: 1 / -1;
+      height: 2px;
     }
 
     .swatch-btn {
@@ -2361,15 +2390,15 @@
         <div class="active-color-bar">
           <div class="active-color-readout">
             <span class="active-color-caption">Active</span>
-            <span id="active-color-preview" class="active-color-chip" style="background-color: #0f172a;" hidden></span>
-            <span id="active-color-hex" class="active-color-hex">#0F172A</span>
+            <span id="active-color-preview" class="active-color-chip" style="background-color: #000000;" hidden></span>
+            <span id="active-color-hex" class="active-color-hex">#000000</span>
           </div>
           <label for="custom-color-picker" class="custom-color-label" title="Pick any custom color">
             <span>Custom</span>
             <input
               id="custom-color-picker"
               type="color"
-              value="#0f172a"
+              value="#000000"
               aria-label="Choose a custom color"
               class="custom-color-input"
             />
@@ -2540,11 +2569,13 @@
       'use strict';
 
       // Curated high-contrast classroom color palette
+      // 7 columns: basics, ROYGBIV, then a lighter version directly under each rainbow color
       const PALETTE_COLORS = [
-        '#0F172A', '#FFFFFF', '#EF4444', '#F97316', '#FACC15', '#22C55E',
-        '#06B6D4', '#3B82F6', '#6366F1', '#A855F7', '#EC4899', '#92400E',
-        '#64748B', '#CBD5E1', '#FCA5A5', '#FDE047', '#86EFAC', '#93C5FD'
+        { hex: '#000000', name: 'Black' }, { hex: '#808080', name: '50% Gray' }, { hex: '#FFFFFF', name: 'White' }, { hex: '#C3C3C3', name: 'Light Gray' }, { hex: '#404040', name: 'Dark Gray' }, { hex: '#8B4513', name: 'Brown' }, { hex: '#F2C9A0', name: 'Tan' },
+        { hex: '#ED1C24', name: 'Red' }, { hex: '#FF7F27', name: 'Orange' }, { hex: '#FFF200', name: 'Yellow' }, { hex: '#22B14C', name: 'Green' }, { hex: '#00A2E8', name: 'Blue' }, { hex: '#3F48CC', name: 'Indigo' }, { hex: '#A349A4', name: 'Violet' },
+        { hex: '#F68E92', name: 'Light Red' }, { hex: '#FFBF93', name: 'Light Orange' }, { hex: '#FFF880', name: 'Light Yellow' }, { hex: '#90D8A6', name: 'Light Green' }, { hex: '#80D0F4', name: 'Light Blue' }, { hex: '#9FA4E6', name: 'Light Indigo' }, { hex: '#D1A4D2', name: 'Light Violet' }
       ];
+      const CUSTOM_SLOTS = 7;
 
       const FONT_FAMILIES = {
         sans: 'system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif',
@@ -2591,7 +2622,7 @@
         onionSkin: false,
         isPlaying: false,
         tool: 'pencil', // 'pencil' | 'brush' | 'eraser' | 'fill' | 'line' | 'rect' | 'ellipse' | 'text' | 'cutmove' | 'crop' | 'eyedropper' | 'blur'
-        color: '#0F172A',
+        color: '#000000',
         brushSize: 3,
         eraserSize: 3, // separate from the brush so each tool keeps its own size
         blurStrength: 50,
@@ -2612,9 +2643,9 @@
         showTargetPreview: true,
         background: '#FFFFFF', // 'transparent' | '#RRGGBB' — drawn under all layers, never stored as pixels
         // Sidebar layout preferences (persisted separately from the drawing)
-        ui: { settingsOpen: false, animationOpen: false, layersOpen: true, colorsAdvanced: false, notifications: true },
+        ui: { settingsOpen: false, animationOpen: false, layersOpen: true, colorsAdvanced: false, notifications: true, customColors: [] },
         // Base color for the advanced shade explorer (HSL, so hue shifts don't drift)
-        colorBase: { h: 222, s: 47, l: 11 },
+        colorBase: { h: 0, s: 0, l: 0 },
 
         // Pointer / stroke state
         isPointerDown: false,
@@ -5419,6 +5450,7 @@
           const { r, g, b } = hexToRgba(picked);
           const opaqueHex = rgbToHex(r, g, b);
           setActiveColor(opaqueHex);
+          rememberCustomColor(opaqueHex);
           showStatus('Picked color ' + opaqueHex + '.', 'info');
         } else if (hasBackground()) {
           setActiveColor(state.background);
@@ -5495,6 +5527,7 @@
             cancelClearConfirmation();
             // Picking a shade keeps the base color, so the rows don't drift as you explore
             setActiveColor(hex, true);
+            rememberCustomColor(hex);
             if (state.tool === 'eraser') setTool('pencil');
           });
           container.appendChild(btn);
@@ -5532,6 +5565,12 @@
           ['animationOpen', 'layersOpen', 'colorsAdvanced', 'notifications'].forEach((key) => {
             if (typeof parsed[key] === 'boolean') state.ui[key] = parsed[key];
           });
+          if (Array.isArray(parsed.customColors)) {
+            state.ui.customColors = parsed.customColors
+              .filter((c) => typeof c === 'string' && /^#[0-9A-Fa-f]{6}$/.test(c))
+              .map((c) => c.toUpperCase())
+              .slice(0, CUSTOM_SLOTS);
+          }
           return true;
         } catch (_err) {
           return false;
@@ -6152,25 +6191,67 @@
         img.src = objectUrl;
       }
 
+      function makeSwatch(hex, name) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        const active = hex === state.color;
+        btn.className = 'swatch-btn' + (active ? ' is-active' : '');
+        btn.style.backgroundColor = hex;
+        btn.dataset.color = hex;
+        btn.title = name + ' (' + hex + ')';
+        btn.setAttribute('aria-label', name + ' ' + hex);
+        btn.setAttribute('aria-pressed', String(active));
+        btn.addEventListener('click', function () {
+          cancelClearConfirmation();
+          setActiveColor(hex);
+          if (state.tool === 'eraser') {
+            setTool('pencil');
+          }
+        });
+        return btn;
+      }
+
       function buildPalette() {
         paletteGrid.innerHTML = '';
-        PALETTE_COLORS.forEach((hex) => {
-          const btn = document.createElement('button');
-          btn.type = 'button';
-          btn.className = 'swatch-btn' + (hex.toUpperCase() === state.color ? ' is-active' : '');
-          btn.style.backgroundColor = hex;
-          btn.dataset.color = hex.toUpperCase();
-          btn.setAttribute('aria-label', 'Color ' + hex.toUpperCase());
-          btn.setAttribute('aria-pressed', String(hex.toUpperCase() === state.color));
-          btn.addEventListener('click', function () {
-            cancelClearConfirmation();
-            setActiveColor(hex.toUpperCase());
-            if (state.tool === 'eraser') {
-              setTool('pencil');
-            }
-          });
-          paletteGrid.appendChild(btn);
-        });
+        PALETTE_COLORS.forEach((c) => paletteGrid.appendChild(makeSwatch(c.hex, c.name)));
+
+        const gap = document.createElement('div');
+        gap.className = 'palette-row-gap';
+        gap.setAttribute('aria-hidden', 'true');
+        paletteGrid.appendChild(gap);
+
+        for (let i = 0; i < CUSTOM_SLOTS; i++) {
+          const hex = state.ui.customColors[i];
+          if (hex) {
+            paletteGrid.appendChild(makeSwatch(hex, 'Custom color'));
+          } else {
+            const empty = document.createElement('button');
+            empty.type = 'button';
+            empty.className = 'swatch-empty';
+            empty.textContent = '+';
+            empty.title = 'Pick a custom color';
+            empty.setAttribute('aria-label', 'Pick a custom color');
+            empty.addEventListener('click', function () {
+              customColorPicker.click();
+            });
+            paletteGrid.appendChild(empty);
+          }
+        }
+      }
+
+      /**
+       * Remembers a color in the custom row (newest first) unless it's already
+       * one of the standard palette colors.
+       */
+      function rememberCustomColor(hex) {
+        if (!hex || !/^#[0-9A-Fa-f]{6}$/.test(hex)) return;
+        const value = hex.toUpperCase();
+        if (PALETTE_COLORS.some((c) => c.hex === value)) return;
+        const list = state.ui.customColors.filter((c) => c !== value);
+        list.unshift(value);
+        state.ui.customColors = list.slice(0, CUSTOM_SLOTS);
+        saveUiPrefs();
+        buildPalette();
       }
 
       // Pointer event listeners on canvas
@@ -6564,6 +6645,11 @@
         }
       });
 
+      // Save the final choice (not every drag tick) to the custom row
+      customColorPicker.addEventListener('change', function () {
+        rememberCustomColor(customColorPicker.value);
+      });
+
       presetSelect.addEventListener('change', function () {
         if (presetSelect.value === 'custom') {
           widthInput.focus();
@@ -6605,6 +6691,10 @@
 
       colorsAdvancedBtn.addEventListener('click', function () {
         setUiPref('colorsAdvanced', true);
+      });
+
+      hueSlider.addEventListener('change', function () {
+        rememberCustomColor(state.color);
       });
 
       hueSlider.addEventListener('input', function () {

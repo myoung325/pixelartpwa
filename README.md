@@ -35,7 +35,8 @@ No download or account is needed. Install it straight from the browser:
 * **Eyedropper (`I`):** Sample any visible color directly from the canvas.
 
 ### Colors
-* **Basic palette:** 18 curated high-contrast classroom colors plus a custom color picker.
+* **Basic palette:** A Paint-style 7-column palette: black, 50% gray, white, light and dark gray, brown, and tan; the rainbow (red, orange, yellow, green, blue, indigo, violet); and a lighter version under each rainbow color.
+* **Custom colors row:** A fourth row remembers up to 7 colors you've used that aren't in the palette (from the Custom picker, eyedropper, or Advanced shades), newest first. Empty **+** slots open the color picker. Custom colors are remembered in this browser.
 * **Advanced mode:** Flip the Colors section to **Advanced** to get rows of darker/lighter and duller/more vivid shades of the selected color, plus a hue slider. Picking a shade keeps the base color, so you can explore without the rows drifting.
 
 ### Layers & Animation
