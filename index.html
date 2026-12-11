@@ -4,6 +4,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Pixel Art PWA</title>
+
+  <!-- ===== RELEASE INFO: update these two values for each release (shown in the About box) ===== -->
+  <script>
+    window.PIXEL_ART_BUILD = '10';
+    window.PIXEL_ART_BUILD_DATE = 'Dec. 11, 2026';
+  </script>
   <meta name="description" content="Installable, offline-ready pixel art editor with layers and animation frames." />
   <meta name="theme-color" content="#4f46e5" id="meta-theme-color" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -1984,6 +1990,16 @@
       color: var(--text-primary);
     }
 
+    .about-build {
+      margin: 2px 0 0;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .about-build:empty {
+      display: none;
+    }
+
     .about-privacy-callout {
       background-color: rgba(16, 185, 129, 0.12);
       border: 1px solid rgba(16, 185, 129, 0.35);
@@ -2353,6 +2369,19 @@
 
     .settings-panel .toggle-label {
       font-size: 0.8125rem;
+    }
+
+    .size-pair {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      color: var(--text-muted);
+    }
+
+    .size-pair .size-input {
+      width: 58px;
+      min-height: 30px;
+      padding: 4px 6px;
     }
 
     .settings-footnote {
@@ -3268,6 +3297,23 @@
                 <label for="preview-toggle" class="toggle-label">Preview Modified Pixels</label>
                 <input id="preview-toggle" type="checkbox" checked class="toggle-checkbox" />
               </div>
+          <div class="field-row">
+            <label for="new-size-w">New canvas size</label>
+            <span class="size-pair">
+              <input id="new-size-w" type="number" min="4" max="128" value="32" class="number-input size-input" aria-label="New canvas width in pixels" />
+              <span aria-hidden="true">×</span>
+              <input id="new-size-h" type="number" min="4" max="128" value="32" class="number-input size-input" aria-label="New canvas height in pixels" />
+            </span>
+          </div>
+          <div class="field-row">
+            <label for="new-bg-default">New canvas background</label>
+            <select id="new-bg-default" class="select-control">
+              <option value="#FFFFFF" selected>White</option>
+              <option value="transparent">Transparent</option>
+              <option value="#000000">Black</option>
+            </select>
+          </div>
+          <p class="helper-note">Used when you click New and the first time the app starts. To change the current drawing, use the Resize tool.</p>
         </section>
         <section class="settings-section" aria-labelledby="settings-h-colors">
           <h3 id="settings-h-colors" class="settings-heading">Colors</h3>
@@ -3324,7 +3370,10 @@
   <div id="about-overlay" class="about-backdrop" role="dialog" aria-modal="true" aria-labelledby="about-modal-title" aria-hidden="true">
     <div class="about-panel">
       <div class="about-header">
-        <h2 id="about-modal-title">About Pixel Art PWA</h2>
+        <div>
+          <h2 id="about-modal-title">About Pixel Art PWA</h2>
+          <p id="about-build" class="about-build"></p>
+        </div>
         <button id="close-about-btn" type="button" class="btn-ghost">Close</button>
       </div>
 
@@ -3441,7 +3490,7 @@
         zoomIsFit: false, // true while the zoom was chosen by Fit (re-fit when the canvas area changes size)
         background: '#FFFFFF', // 'transparent' | '#RRGGBB' — drawn under all layers, never stored as pixels
         // Sidebar layout preferences (persisted separately from the drawing)
-        ui: { settingsOpen: false, animationOpen: false, layersOpen: true, colorsAdvanced: false, notifications: true, customColors: [], customColorMode: 'replace', cursorStyle: 'crosshair', canvasAlign: 'center', layoutDensity: 'auto' },
+        ui: { settingsOpen: false, animationOpen: false, layersOpen: true, colorsAdvanced: false, notifications: true, customColors: [], customColorMode: 'replace', cursorStyle: 'crosshair', canvasAlign: 'center', layoutDensity: 'auto', newWidth: 32, newHeight: 32, newBackground: '#FFFFFF' },
         // Base color for the advanced shade explorer (HSL, so hue shifts don't drift)
         colorBase: { h: 0, s: 0, l: 0 },
 
@@ -3652,6 +3701,9 @@
       const cursorSelect = document.getElementById('cursor-select');
       const canvasAlignSelect = document.getElementById('canvas-align-select');
       const layoutSelect = document.getElementById('layout-select');
+      const newSizeW = document.getElementById('new-size-w');
+      const newSizeH = document.getElementById('new-size-h');
+      const newBgDefault = document.getElementById('new-bg-default');
       const shortcutsOverlay = document.getElementById('shortcuts-overlay');
       const COMPACT_AUTO_HEIGHT = 800; // Auto layout goes compact below this window height
 
@@ -6627,6 +6679,12 @@
               .slice(0, CUSTOM_SLOTS)
               .map((c) => (typeof c === 'string' && /^#[0-9A-Fa-f]{6}$/.test(c) ? c.toUpperCase() : null));
           }
+          ['newWidth', 'newHeight'].forEach((key) => {
+            if (Number.isInteger(parsed[key]) && parsed[key] >= MIN_DIM && parsed[key] <= MAX_DIM) state.ui[key] = parsed[key];
+          });
+          if (['#FFFFFF', 'transparent', '#000000'].indexOf(parsed.newBackground) !== -1) {
+            state.ui.newBackground = parsed.newBackground;
+          }
           if (['auto', 'comfortable', 'compact', 'ultra'].indexOf(parsed.layoutDensity) !== -1) {
             state.ui.layoutDensity = parsed.layoutDensity;
           }
@@ -6668,6 +6726,9 @@
         canvasAlignSelect.value = ui.canvasAlign;
         viewportScroll.classList.toggle('canvas-align-left', ui.canvasAlign === 'left');
         layoutSelect.value = ui.layoutDensity;
+        if (document.activeElement !== newSizeW) newSizeW.value = String(ui.newWidth);
+        if (document.activeElement !== newSizeH) newSizeH.value = String(ui.newHeight);
+        newBgDefault.value = ui.newBackground;
         applyLayoutDensity();
         customModeNote.textContent = ui.customColorMode === 'replace'
           ? 'A new color replaces the custom slot you have selected (or fills an empty slot).'
@@ -8014,6 +8075,22 @@
         });
       });
 
+      function commitNewSizeDefault(input, key) {
+        const v = Math.max(MIN_DIM, Math.min(MAX_DIM, parseInt(input.value, 10) || state.ui[key]));
+        input.value = String(v);
+        setUiPref(key, v);
+      }
+      newSizeW.addEventListener('change', function () { commitNewSizeDefault(newSizeW, 'newWidth'); });
+      newSizeH.addEventListener('change', function () { commitNewSizeDefault(newSizeH, 'newHeight'); });
+      [newSizeW, newSizeH].forEach((inp) => {
+        inp.addEventListener('keydown', function (evt) {
+          if (evt.key === 'Enter') inp.blur();
+        });
+      });
+      newBgDefault.addEventListener('change', function () {
+        setUiPref('newBackground', newBgDefault.value);
+      });
+
       layoutSelect.addEventListener('change', function () {
         setUiPref('layoutDensity', layoutSelect.value);
       });
@@ -8412,9 +8489,10 @@
       // ===== New Canvas dialog =====
       function openNewDialog() {
         cancelClearConfirmation();
-        newWidthInput.value = String(state.gridWidth);
-        newHeightInput.value = String(state.gridHeight);
-        newBgSelect.value = state.background === 'transparent' || state.background === '#000000' ? state.background : '#FFFFFF';
+        // Start from the New canvas defaults in Settings (not the current drawing's size)
+        newWidthInput.value = String(state.ui.newWidth);
+        newHeightInput.value = String(state.ui.newHeight);
+        newBgSelect.value = state.ui.newBackground;
         newOverlay.classList.add('open');
         newOverlay.setAttribute('aria-hidden', 'false');
         document.getElementById('new-create-btn').focus();
@@ -8621,6 +8699,19 @@
 
       // Initial boot sequence
       function init() {
+        let hasSavedDrawing = false;
+        try {
+          hasSavedDrawing = !!window.localStorage.getItem(STORAGE_KEY);
+        } catch (_err) {
+          hasSavedDrawing = false;
+        }
+        loadUiPrefs();
+        if (!hasSavedDrawing) {
+          // First start: use the New canvas defaults from Settings
+          state.gridWidth = state.ui.newWidth;
+          state.gridHeight = state.ui.newHeight;
+          state.background = state.ui.newBackground;
+        }
         state.frames = [createFrame(state.gridWidth, state.gridHeight)];
         state.activeFrameIndex = 0;
         syncActiveFrameRefs();
@@ -8653,6 +8744,11 @@
         setZoom(state.zoom);
         setTheme(state.theme);
         setProjectName(state.projectName);
+        // Release info comes from the RELEASE INFO block near the top of this file
+        const build = String(window.PIXEL_ART_BUILD || '').trim();
+        const buildDate = String(window.PIXEL_ART_BUILD_DATE || '').trim();
+        document.getElementById('about-build').textContent =
+          build && buildDate ? 'Build ' + build + ' - ' + buildDate : (build ? 'Build ' + build : buildDate);
         isInitialized = true;
         if (!hasSavedZoom || state.zoomIsFit) {
           // First run, or last session was on Fit: fit to this window (it may be a different size)
