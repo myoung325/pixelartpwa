@@ -1877,6 +1877,29 @@
       display: flex;
     }
 
+    .file-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .new-size-presets {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .new-bg-row {
+      margin: 4px 0 16px;
+    }
+
+    .new-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
     .about-panel {
       background-color: var(--bg-surface);
       border: 1px solid var(--border-strong);
@@ -2054,15 +2077,34 @@
           <button id="clear-btn" type="button" class="btn-clear" title="Erase the active layer (asks to confirm)">Clear Canvas</button>
         </div>
 
-        <input id="import-image-input" type="file" accept="image/png,image/*" hidden />
-        <button id="import-image-btn" type="button" class="btn-ghost" aria-label="Load a saved PNG or image file">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-            <polyline points="17 8 12 3 7 8" />
-            <line x1="12" y1="3" x2="12" y2="15" />
-          </svg>
-          <span>Load PNG</span>
-        </button>
+        <div class="file-group" role="group" aria-label="File">
+          <button id="new-btn" type="button" class="btn-ghost" title="Start a new drawing">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+              <polyline points="14 2 14 8 20 8" />
+              <line x1="12" y1="18" x2="12" y2="12" />
+              <line x1="9" y1="15" x2="15" y2="15" />
+            </svg>
+            <span>New</span>
+          </button>
+
+          <input id="import-image-input" type="file" accept=".pixart,image/png,image/*" hidden />
+          <button id="import-image-btn" type="button" class="btn-ghost" title="Open a .pixart project or an image (Ctrl+O)" aria-label="Open a .pixart project or a PNG image">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="m6 14 1.45-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.55 6a2 2 0 0 1-1.94 1.5H4a2 2 0 0 1-2-2V5c0-1.1.9-2 2-2h3.93a2 2 0 0 1 1.66.9l.82 1.2a2 2 0 0 0 1.66.9H18a2 2 0 0 1 2 2v2" />
+            </svg>
+            <span>Open</span>
+          </button>
+
+          <button id="save-project-btn" type="button" class="btn-ghost" title="Save the project with all layers and frames (Ctrl+S; Shift+click or Ctrl+Shift+S for Save As)" aria-label="Save project as a .pixart file">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z" />
+              <polyline points="17 21 17 13 7 13 7 21" />
+              <polyline points="7 3 7 8 15 8" />
+            </svg>
+            <span>Save</span>
+          </button>
+        </div>
 
         <button id="export-png-btn" type="button" class="btn-primary">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -2598,6 +2640,51 @@
     </section>
   </main>
 
+  <!-- New Canvas Dialog -->
+  <div id="new-overlay" class="about-backdrop" role="dialog" aria-modal="true" aria-labelledby="new-modal-title" aria-hidden="true">
+    <div class="about-panel">
+      <div class="about-header">
+        <h2 id="new-modal-title">New Canvas</h2>
+        <button id="new-cancel-btn" type="button" class="btn-ghost">Cancel</button>
+      </div>
+      <p class="about-text">Starts a fresh drawing with one layer and one frame. It replaces what you have now, but you can still <strong>Undo</strong>, or save it first.</p>
+
+      <div class="new-size-presets" role="group" aria-label="Size presets">
+        <button type="button" class="btn-mini new-size-btn" data-size="16">16</button>
+        <button type="button" class="btn-mini new-size-btn" data-size="24">24</button>
+        <button type="button" class="btn-mini new-size-btn" data-size="32">32</button>
+        <button type="button" class="btn-mini new-size-btn" data-size="48">48</button>
+        <button type="button" class="btn-mini new-size-btn" data-size="64">64</button>
+        <button type="button" class="btn-mini new-size-btn" data-size="128">128</button>
+      </div>
+
+      <div class="dims-grid">
+        <label class="dim-field">
+          <span>Width (px)</span>
+          <input id="new-width-input" type="number" min="4" max="128" value="32" class="number-input" />
+        </label>
+        <label class="dim-field">
+          <span>Height (px)</span>
+          <input id="new-height-input" type="number" min="4" max="128" value="32" class="number-input" />
+        </label>
+      </div>
+
+      <div class="field-row new-bg-row">
+        <label for="new-bg-select">Background</label>
+        <select id="new-bg-select" class="select-control">
+          <option value="#FFFFFF" selected>White</option>
+          <option value="transparent">Transparent</option>
+          <option value="#000000">Black</option>
+        </select>
+      </div>
+
+      <div class="new-actions">
+        <button id="new-save-first-btn" type="button" class="btn-ghost">Save Current First</button>
+        <button id="new-create-btn" type="button" class="btn-primary">Create</button>
+      </div>
+    </div>
+  </div>
+
   <!-- About Overlay -->
   <div id="about-overlay" class="about-backdrop" role="dialog" aria-modal="true" aria-labelledby="about-modal-title" aria-hidden="true">
     <div class="about-panel">
@@ -2747,6 +2834,15 @@
       const importImageInput = document.getElementById('import-image-input');
       const importImageBtn = document.getElementById('import-image-btn');
       const exportPngBtn = document.getElementById('export-png-btn');
+      const newBtn = document.getElementById('new-btn');
+      const saveProjectBtn = document.getElementById('save-project-btn');
+      const newOverlay = document.getElementById('new-overlay');
+      const newWidthInput = document.getElementById('new-width-input');
+      const newHeightInput = document.getElementById('new-height-input');
+      const newBgSelect = document.getElementById('new-bg-select');
+      // The .pixart file this drawing was last opened from or saved to (when the browser allows it)
+      let currentFileHandle = null;
+      let currentFileName = '';
       const installPwaBtn = document.getElementById('install-pwa-btn');
       const aboutBtn = document.getElementById('about-btn');
       const aboutOverlay = document.getElementById('about-overlay');
@@ -6341,6 +6437,8 @@
             state.gridHeight = targetH;
             state.frames = [createFrame(targetW, targetH, [createLayer('Layer 1', targetW, targetH, nextPixels)], 0)];
             state.activeFrameIndex = 0;
+            currentFileHandle = null;
+            currentFileName = '';
             state.background = 'transparent';
             syncBackgroundUI();
             syncActiveFrameRefs();
@@ -7069,16 +7167,348 @@
       statusDismiss.addEventListener('click', hideStatus);
       importImageBtn.addEventListener('click', function () {
         cancelClearConfirmation();
-        importImageInput.click();
+        openWithPicker();
       });
       importImageInput.addEventListener('change', function () {
         const file = importImageInput.files && importImageInput.files[0];
         if (file) {
-          importImageFile(file);
+          openAnyFile(file, null);
         }
         importImageInput.value = '';
       });
       exportPngBtn.addEventListener('click', exportCanvasPng);
+
+      // ===== .pixart project files =====
+      // A .pixart file is gzip-compressed JSON:
+      // { format: "pixart", version: 1, width, height, background, fps, onionSkin, activeFrame,
+      //   palette: ["#RRGGBB" | "#RRGGBBAA", ...], indexBits: 8 | 16,
+      //   frames: [{ activeLayer, layers: [{ name, visible, opacity, data }] }] }
+      // Each layer's "data" is base64 of width*height palette indices (little-endian when 16-bit):
+      // 0 = transparent, n = palette[n - 1].
+      const PIXART_FORMAT = 'pixart';
+      const PIXART_VERSION = 1;
+
+      function bytesToBase64(bytes) {
+        let bin = '';
+        const chunk = 0x8000;
+        for (let i = 0; i < bytes.length; i += chunk) {
+          bin += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+        }
+        return btoa(bin);
+      }
+
+      function base64ToBytes(b64) {
+        const bin = atob(b64);
+        const out = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+        return out;
+      }
+
+      async function buildProjectBlob() {
+        const w = state.gridWidth;
+        const h = state.gridHeight;
+        const frames = getSerializableFrames(); // includes any floating Cut & Move selection
+        const paletteIndex = new Map();
+        const palette = [];
+        frames.forEach((f) => f.layers.forEach((l) => l.pixels.forEach((hex) => {
+          if (hex && !paletteIndex.has(hex)) {
+            palette.push(hex);
+            paletteIndex.set(hex, palette.length);
+          }
+        })));
+        const indexBits = palette.length < 256 ? 8 : 16;
+
+        const doc = {
+          format: PIXART_FORMAT,
+          version: PIXART_VERSION,
+          app: 'Pixel Art PWA',
+          width: w,
+          height: h,
+          background: state.background,
+          fps: state.fps,
+          onionSkin: state.onionSkin,
+          activeFrame: state.activeFrameIndex,
+          palette,
+          indexBits,
+          frames: frames.map((f) => ({
+            activeLayer: f.activeLayerIndex,
+            layers: f.layers.map((l) => {
+              let bytes;
+              if (indexBits === 8) {
+                bytes = new Uint8Array(w * h);
+                l.pixels.forEach((hex, i) => { bytes[i] = hex ? paletteIndex.get(hex) : 0; });
+              } else {
+                bytes = new Uint8Array(w * h * 2);
+                const view = new DataView(bytes.buffer);
+                l.pixels.forEach((hex, i) => view.setUint16(i * 2, hex ? paletteIndex.get(hex) : 0, true));
+              }
+              return { name: l.name, visible: l.visible, opacity: l.opacity, data: bytesToBase64(bytes) };
+            })
+          }))
+        };
+
+        const text = JSON.stringify(doc);
+        if (typeof CompressionStream === 'function') {
+          const stream = new Blob([text]).stream().pipeThrough(new CompressionStream('gzip'));
+          return new Blob([await new Response(stream).arrayBuffer()], { type: 'application/x-pixart' });
+        }
+        return new Blob([text], { type: 'application/x-pixart' });
+      }
+
+      async function readProjectText(file) {
+        const bytes = new Uint8Array(await file.arrayBuffer());
+        if (bytes[0] === 0x1f && bytes[1] === 0x8b) {
+          if (typeof DecompressionStream !== 'function') {
+            throw new Error('This browser cannot open compressed .pixart files.');
+          }
+          const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
+          return await new Response(stream).text();
+        }
+        return new TextDecoder().decode(bytes);
+      }
+
+      /** Validates a parsed .pixart document and converts it into app frames. Throws on bad files. */
+      function projectToFrames(doc) {
+        if (!doc || doc.format !== PIXART_FORMAT) throw new Error('That file is not a Pixel Art project.');
+        if (!Number.isInteger(doc.version) || doc.version > PIXART_VERSION) {
+          throw new Error('That project was made by a newer version of Pixel Art PWA.');
+        }
+        const w = doc.width;
+        const h = doc.height;
+        if (!Number.isInteger(w) || !Number.isInteger(h) || w < MIN_DIM || w > MAX_DIM || h < MIN_DIM || h > MAX_DIM) {
+          throw new Error('The project has an unsupported canvas size.');
+        }
+        const palette = Array.isArray(doc.palette) ? doc.palette : [];
+        if (!palette.every((c) => typeof c === 'string' && /^#[0-9A-Fa-f]{6}([0-9A-Fa-f]{2})?$/.test(c))) {
+          throw new Error('The project color list is damaged.');
+        }
+        const pal = palette.map((c) => c.toUpperCase());
+        const bits = doc.indexBits === 16 ? 16 : 8;
+        if (!Array.isArray(doc.frames) || doc.frames.length < 1) throw new Error('The project has no frames.');
+
+        const frames = doc.frames.slice(0, MAX_FRAMES).map((rf) => {
+          if (!rf || !Array.isArray(rf.layers) || rf.layers.length < 1) throw new Error('A frame in the project is damaged.');
+          const layers = rf.layers.slice(0, MAX_LAYERS).map((rl, li) => {
+            const bytes = base64ToBytes(String(rl && rl.data || ''));
+            if (bytes.length !== w * h * (bits / 8)) throw new Error('A layer in the project is damaged.');
+            const view = new DataView(bytes.buffer);
+            const pixels = new Array(w * h);
+            for (let i = 0; i < w * h; i++) {
+              const idx = bits === 8 ? bytes[i] : view.getUint16(i * 2, true);
+              pixels[i] = idx > 0 && idx <= pal.length ? pal[idx - 1] : null;
+            }
+            const layer = createLayer(
+              typeof rl.name === 'string' && rl.name.trim() ? rl.name.trim().slice(0, 24) : 'Layer ' + (li + 1), w, h, pixels
+            );
+            layer.visible = typeof rl.visible === 'boolean' ? rl.visible : true;
+            layer.opacity = Number.isFinite(rl.opacity) ? Math.max(0, Math.min(100, Math.round(rl.opacity))) : 100;
+            return layer;
+          });
+          return createFrame(w, h, layers, Number.isInteger(rf.activeLayer) ? rf.activeLayer : 0);
+        });
+
+        return {
+          w,
+          h,
+          frames,
+          activeFrame: Number.isInteger(doc.activeFrame) ? Math.max(0, Math.min(frames.length - 1, doc.activeFrame)) : 0,
+          background: typeof doc.background === 'string' && /^#[0-9A-Fa-f]{6}$/.test(doc.background) ? doc.background.toUpperCase() : 'transparent',
+          fps: Number.isInteger(doc.fps) && doc.fps >= 1 && doc.fps <= 24 ? doc.fps : state.fps,
+          onionSkin: typeof doc.onionSkin === 'boolean' ? doc.onionSkin : state.onionSkin
+        };
+      }
+
+      /** Replaces the whole drawing (all frames and layers) in one undoable step. */
+      function replaceDocument(d) {
+        if (state.cutSelection && state.cutSelection.floating) {
+          commitCutSelection();
+        }
+        stopPlayback();
+        cancelClearConfirmation();
+        pushUndoSnapshot();
+        state.gridWidth = d.w;
+        state.gridHeight = d.h;
+        state.frames = d.frames;
+        state.activeFrameIndex = d.activeFrame || 0;
+        state.background = d.background;
+        if (d.fps) state.fps = d.fps;
+        if (typeof d.onionSkin === 'boolean') state.onionSkin = d.onionSkin;
+        syncBackgroundUI();
+        syncActiveFrameRefs();
+        state.cutSelection = null;
+        state.cropRect = null;
+        syncPixelBuffer();
+        syncOnionBuffer();
+        widthInput.value = String(d.w);
+        heightInput.value = String(d.h);
+        gridLabel.textContent = d.w + ' × ' + d.h;
+        syncPresetSelectToDimensions(d.w, d.h);
+        if (state.frames.length > 1 && !state.ui.animationOpen) {
+          setUiPref('animationOpen', true); // show the frames that came with the project
+        }
+        renderLayersUI();
+        renderFramesUI();
+        updateCutMoveButtons();
+        updateCropButtons();
+        fitZoom();
+        scheduleAutosave();
+      }
+
+      function supportsFilePickers() {
+        return typeof window.showSaveFilePicker === 'function' && typeof window.showOpenFilePicker === 'function';
+      }
+
+      const PIXART_PICKER_TYPES = [{ description: 'Pixel Art project', accept: { 'application/x-pixart': ['.pixart'] } }];
+
+      async function saveProject(saveAs) {
+        try {
+          const blob = await buildProjectBlob();
+          const suggested = currentFileName || ('pixel-art-' + state.gridWidth + 'x' + state.gridHeight + '.pixart');
+
+          if (supportsFilePickers()) {
+            let handle = saveAs ? null : currentFileHandle;
+            if (!handle) {
+              handle = await window.showSaveFilePicker({ suggestedName: suggested, types: PIXART_PICKER_TYPES });
+            }
+            const writable = await handle.createWritable();
+            await writable.write(blob);
+            await writable.close();
+            currentFileHandle = handle;
+            currentFileName = handle.name;
+            showStatus('Saved project "' + handle.name + '".', 'success');
+            return true;
+          }
+
+          // Fallback: a regular download
+          const url = URL.createObjectURL(blob);
+          const link = document.createElement('a');
+          link.download = suggested;
+          link.href = url;
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+          setTimeout(() => URL.revokeObjectURL(url), 2000);
+          currentFileName = suggested;
+          showStatus('Downloaded project "' + suggested + '".', 'success');
+          return true;
+        } catch (err) {
+          if (err && err.name === 'AbortError') return false; // picker cancelled
+          showStatus('Could not save the project file.', 'warn');
+          return false;
+        }
+      }
+
+      async function openProjectFile(file, handle) {
+        try {
+          const text = await readProjectText(file);
+          const d = projectToFrames(JSON.parse(text));
+          replaceDocument(d);
+          currentFileHandle = handle || null;
+          currentFileName = file.name;
+          showStatus('Opened "' + file.name + '" (' + d.w + ' × ' + d.h + ', ' + d.frames.length +
+            (d.frames.length === 1 ? ' frame).' : ' frames).'), 'success');
+        } catch (err) {
+          showStatus(err && err.message && !(err instanceof SyntaxError) ? err.message : 'Could not open that project file.', 'warn');
+        }
+      }
+
+      function isProjectFile(file) {
+        return /\.pixart$/i.test(file.name) || !(file.type || '').startsWith('image/');
+      }
+
+      function openAnyFile(file, handle) {
+        if (!file) return;
+        if (isProjectFile(file)) openProjectFile(file, handle);
+        else importImageFile(file);
+      }
+
+      async function openWithPicker() {
+        if (!supportsFilePickers()) {
+          importImageInput.click();
+          return;
+        }
+        try {
+          const [handle] = await window.showOpenFilePicker({
+            types: [
+              { description: 'Pixel Art projects and images', accept: { 'application/x-pixart': ['.pixart'], 'image/*': ['.png', '.gif', '.jpg', '.jpeg', '.webp', '.bmp'] } }
+            ],
+            excludeAcceptAllOption: false,
+            multiple: false
+          });
+          const file = await handle.getFile();
+          openAnyFile(file, isProjectFile(file) ? handle : null);
+        } catch (err) {
+          if (!err || err.name !== 'AbortError') importImageInput.click();
+        }
+      }
+
+      // ===== New Canvas dialog =====
+      function openNewDialog() {
+        cancelClearConfirmation();
+        newWidthInput.value = String(state.gridWidth);
+        newHeightInput.value = String(state.gridHeight);
+        newBgSelect.value = state.background === 'transparent' || state.background === '#000000' ? state.background : '#FFFFFF';
+        newOverlay.classList.add('open');
+        newOverlay.setAttribute('aria-hidden', 'false');
+        document.getElementById('new-create-btn').focus();
+      }
+
+      function closeNewDialog() {
+        newOverlay.classList.remove('open');
+        newOverlay.setAttribute('aria-hidden', 'true');
+      }
+
+      function createNewCanvas() {
+        const clampDim = (v) => Math.max(MIN_DIM, Math.min(MAX_DIM, parseInt(v, 10) || 32));
+        const w = clampDim(newWidthInput.value);
+        const h = clampDim(newHeightInput.value);
+        replaceDocument({
+          w,
+          h,
+          frames: [createFrame(w, h, [createLayer('Layer 1', w, h)], 0)],
+          activeFrame: 0,
+          background: newBgSelect.value
+        });
+        currentFileHandle = null;
+        currentFileName = '';
+        closeNewDialog();
+        showStatus('Started a new ' + w + ' × ' + h + ' canvas. Changed your mind? Press Undo.', 'success');
+      }
+
+      newBtn.addEventListener('click', openNewDialog);
+      document.getElementById('new-cancel-btn').addEventListener('click', closeNewDialog);
+      document.getElementById('new-create-btn').addEventListener('click', createNewCanvas);
+      document.getElementById('new-save-first-btn').addEventListener('click', async function () {
+        await saveProject(false);
+      });
+      newOverlay.addEventListener('click', function (evt) {
+        if (evt.target === newOverlay) closeNewDialog();
+      });
+      newOverlay.querySelectorAll('.new-size-btn').forEach((btn) => {
+        btn.addEventListener('click', function () {
+          newWidthInput.value = btn.dataset.size;
+          newHeightInput.value = btn.dataset.size;
+        });
+      });
+      [newWidthInput, newHeightInput].forEach((inp) => {
+        inp.addEventListener('keydown', function (evt) {
+          if (evt.key === 'Enter') createNewCanvas();
+        });
+      });
+
+      saveProjectBtn.addEventListener('click', function (evt) {
+        saveProject(evt.shiftKey);
+      });
+
+      // Installed app: open .pixart files double-clicked in the Files app (see manifest file_handlers)
+      if ('launchQueue' in window && typeof window.launchQueue.setConsumer === 'function') {
+        window.launchQueue.setConsumer(async function (params) {
+          if (!params || !params.files || !params.files.length) return;
+          const handle = params.files[0];
+          const file = await handle.getFile();
+          openAnyFile(file, handle);
+        });
+      }
 
       // About modal open/close helpers
       function openAboutModal() {
@@ -7110,6 +7540,20 @@
 
       // Keyboard shortcuts
       document.addEventListener('keydown', function (evt) {
+        if ((evt.metaKey || evt.ctrlKey) && evt.key.toLowerCase() === 's') {
+          evt.preventDefault();
+          saveProject(evt.shiftKey);
+          return;
+        }
+        if ((evt.metaKey || evt.ctrlKey) && evt.key.toLowerCase() === 'o') {
+          evt.preventDefault();
+          openWithPicker();
+          return;
+        }
+        if (evt.key === 'Escape' && newOverlay.classList.contains('open')) {
+          closeNewDialog();
+          return;
+        }
         const tag = evt.target && evt.target.tagName ? evt.target.tagName.toUpperCase() : '';
         if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') {
           return;

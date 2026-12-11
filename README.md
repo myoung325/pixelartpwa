@@ -43,6 +43,12 @@ No download or account is needed. Install it straight from the browser:
 * **Multi-Layer Support:** Up to 12 layers per frame with visibility toggles, per-layer opacity (0–100%), inline renaming, drag-and-drop reordering, duplication, and Merge Down.
 * **Animation Timeline:** Toggle the **Animation** button under Tools to show or hide the timeline. Create up to 24 animation frames with Play/Pause preview, adjustable playback speed (1–24 FPS), **Onion Skin** overlay, drag-and-drop frame reordering, and one-click horizontal **Sprite Sheet PNG** export.
 
+### Projects (`.pixart` files)
+* **New:** Start a fresh drawing (pick a size and background) with one layer and one frame. It's undoable, and the dialog offers to save the current drawing first.
+* **Save (`Ctrl+S`):** Saves everything, including all layers, animation frames, canvas size, background, and playback speed, to a single `.pixart` file. In Chrome and on Chromebooks, Save remembers the file and updates it in place; **Shift+click** or `Ctrl+Shift+S` saves a copy under a new name.
+* **Open (`Ctrl+O`):** Opens `.pixart` projects with everything intact, or a PNG/image as a new single-layer drawing. Opening is undoable too.
+* **Double-click to open:** Once Pixel Art PWA is installed, `.pixart` files open straight into the app from the Files app or Google Drive.
+
 ### Canvas, Import & Export
 * **Flexible Grid Sizes:** New drawings start at `32×32`. Quick presets (`16×16`, `24×24`, `32×32`, `48×48`, `64×64`) or custom dimensions from `4×4` up to `128×128` are in the Crop & Resize tool panel.
 * **Canvas Background:** Set from the Colors section: start on **White** (default), **Black**, a **Custom** color, or **Transparent**. The background sits beneath every layer and frame, so onion skinning and the eraser work naturally, and it is included in PNG and sprite sheet exports unless set to Transparent.
@@ -52,7 +58,7 @@ No download or account is needed. Install it straight from the browser:
 * **Notifications:** Brief messages float at the bottom of the window and fade on their own without moving the canvas. Informational messages can be turned off in Settings; warnings always show.
 * **Grid Line Color:** **Auto** (default) picks a dark or light line for every cell edge based on the pixels on either side, so the grid stays visible on black backgrounds and dark artwork. **Light**, **Dark**, or a **Custom** color are also available.
 * **Remembered Layout:** Which panels are open (Settings, Animation, Layers, Basic/Advanced colors) is remembered between visits.
-* **PNG Import & Export:** Export crisp upscaled PNGs (**Download PNG**) or reload saved artwork (**Load PNG**)—automatically detecting native grids and integer-upscaled exports.
+* **PNG Import & Export:** Export crisp upscaled PNGs (**Download PNG**) or open images with **Open**, which automatically detects native grids and integer-upscaled exports. PNGs are flattened; use **Save** to keep layers and frames.
 * **Local Autosave:** Work and preferences are automatically saved to `localStorage` so drawings survive accidental refreshes.
 
 ---
@@ -69,6 +75,9 @@ No download or account is needed. Install it straight from the browser:
 | `I` | Eyedropper |
 | `Ctrl/Cmd + Z` | Undo |
 | `Ctrl/Cmd + Shift + Z` or `Ctrl/Cmd + Y` | Redo |
+| `Ctrl/Cmd + S` | Save project (`.pixart`) |
+| `Ctrl/Cmd + Shift + S` | Save project as a new file |
+| `Ctrl/Cmd + O` | Open a project or image |
 | `Enter` | Commit active Cut & Move selection or Crop box |
 | `Esc` | Cancel active Cut & Move, Crop, resize handle drag, or close About modal |
 
@@ -86,6 +95,23 @@ pixelartpwa/
 ├── README.md             # Project documentation
 └── LICENSE               # MIT License
 ```
+
+---
+
+## The `.pixart` File Format
+
+A `.pixart` file is gzip-compressed JSON, so it stays tiny (a typical drawing is well under 1 KB):
+
+```json
+{
+  "format": "pixart", "version": 1,
+  "width": 32, "height": 32, "background": "#FFFFFF", "fps": 6, "onionSkin": false, "activeFrame": 0,
+  "palette": ["#ED1C24", "#12ABEF80"], "indexBits": 8,
+  "frames": [{ "activeLayer": 0, "layers": [{ "name": "Layer 1", "visible": true, "opacity": 100, "data": "<base64>" }] }]
+}
+```
+
+Each layer's `data` is base64-encoded `width × height` palette indices (`0` = transparent, `n` = `palette[n-1]`), stored as bytes, or as little-endian 16-bit values when `indexBits` is 16. Pixel Art PWA also opens uncompressed JSON in this format.
 
 ---
 
