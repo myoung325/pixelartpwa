@@ -85,6 +85,38 @@
       --shadow-md: 0 8px 20px -4px rgba(0, 0, 0, 0.55);
     }
 
+    /* Neutral: mid-gray surfaces with dark text, between Light and Dark (like a photo editor's gray UI) */
+    body[data-theme="neutral"] {
+      --bg-page: #a6a6a6;
+      --bg-surface: #bdbdbd;
+      --bg-subtle: #c9c9c9;
+      --bg-stage-well: #959595;
+      --border-subtle: #a3a3a3;
+      --border-strong: #858585;
+
+      --text-primary: #111111;
+      --text-secondary: #232323;
+      --text-muted: #333333;
+
+      --accent: #4338ca;
+      --accent-hover: #3730a3;
+      --accent-active: #312e81;
+      --accent-soft: rgba(67, 56, 202, 0.16);
+      --accent-text: #2e2a7a;
+
+      --checker-a: #cacaca;
+      --checker-b: #b2b2b2;
+      --grid-line-color: rgba(0, 0, 0, 0.22);
+
+      --danger-bg: rgba(190, 18, 60, 0.12);
+      --danger-bg-hover: rgba(190, 18, 60, 0.2);
+      --danger-border: rgba(159, 18, 57, 0.4);
+      --danger-text: #6e0624;
+
+      --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.18);
+      --shadow-md: 0 6px 16px -4px rgba(0, 0, 0, 0.3);
+    }
+
     *, *::before, *::after {
       box-sizing: border-box;
     }
@@ -335,8 +367,27 @@
     }
 
     .footer-zoom-value {
-      min-width: 1.6em;
+      min-width: 2.4em;
       text-align: left;
+    }
+
+    .zoom-fit-btn {
+      font-family: var(--font-sans);
+      height: 24px;
+      padding: 0 8px;
+      border-radius: 6px;
+      border: 1px solid var(--border-strong);
+      background-color: var(--bg-subtle);
+      color: var(--text-secondary);
+      font-size: 0.6875rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .zoom-fit-btn:hover {
+      border-color: var(--accent);
+      background-color: var(--accent-soft);
+      color: var(--accent-text);
     }
 
     /* Main workspace layout */
@@ -2171,13 +2222,12 @@
         <div id="panel-settings" class="options-panel" hidden>
           <p class="options-panel-title">Settings</p>
           <div class="field-row">
-            <span>Theme</span>
-            <button id="theme-toggle-btn" type="button" class="btn-mini btn-theme" aria-pressed="false" aria-label="Toggle dark theme">
-              <svg id="theme-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
-              </svg>
-              <span id="theme-label">Dark Theme</span>
-            </button>
+            <label for="theme-select">Theme</label>
+            <select id="theme-select" class="select-control" aria-label="App theme">
+              <option value="light" selected>Light</option>
+              <option value="neutral">Neutral</option>
+              <option value="dark">Dark</option>
+            </select>
           </div>
           <div class="toggle-row">
             <label for="grid-toggle" class="toggle-label">Show Grid Lines</label>
@@ -2197,6 +2247,23 @@
             <label for="preview-toggle" class="toggle-label">Preview Modified Pixels</label>
             <input id="preview-toggle" type="checkbox" checked class="toggle-checkbox" />
           </div>
+          <div class="field-row">
+            <label for="cursor-select">Cursor</label>
+            <select id="cursor-select" class="select-control" aria-label="Mouse cursor over the canvas">
+              <option value="crosshair" selected>Crosshair</option>
+              <option value="arrow">Arrow</option>
+              <option value="icons">Tool icons</option>
+              <option value="dot">Dot</option>
+            </select>
+          </div>
+          <div class="field-row">
+            <label for="custom-mode-select">Custom Colors</label>
+            <select id="custom-mode-select" class="select-control" aria-label="How new colors fill the custom colors row">
+              <option value="replace" selected>Replace</option>
+              <option value="recent">Shift</option>
+            </select>
+          </div>
+          <p class="helper-note" id="custom-mode-note">A new color replaces the custom slot you have selected (or fills an empty slot).</p>
           <div class="toggle-row">
             <label for="notify-toggle" class="toggle-label">Show Notifications</label>
             <input id="notify-toggle" type="checkbox" checked class="toggle-checkbox" />
@@ -2317,9 +2384,9 @@
           <div class="field-row">
             <label for="preset-size-select">Preset</label>
             <select id="preset-size-select" class="select-control" aria-label="Select preset grid size">
-              <option value="16x16" selected>16 × 16</option>
+              <option value="16x16">16 × 16</option>
               <option value="24x24">24 × 24</option>
-              <option value="32x32">32 × 32</option>
+              <option value="32x32" selected>32 × 32</option>
               <option value="48x48">48 × 48</option>
               <option value="64x64">64 × 64</option>
               <option value="custom">Custom W×H</option>
@@ -2328,11 +2395,11 @@
           <div class="dims-grid">
             <label class="dim-field">
               <span>Width (px)</span>
-              <input id="grid-width-input" type="number" min="4" max="128" value="16" class="number-input" />
+              <input id="grid-width-input" type="number" min="4" max="128" value="32" class="number-input" />
             </label>
             <label class="dim-field">
               <span>Height (px)</span>
-              <input id="grid-height-input" type="number" min="4" max="128" value="16" class="number-input" />
+              <input id="grid-height-input" type="number" min="4" max="128" value="32" class="number-input" />
             </label>
           </div>
           <div class="field-row">
@@ -2458,11 +2525,12 @@
         <span class="footer-zoom" role="group" aria-label="Canvas zoom level">
           <span>Zoom:</span>
           <button id="zoom-out-btn" type="button" class="zoom-step-btn" aria-label="Zoom out" title="Zoom out">−</button>
-          <input id="zoom-slider" type="range" min="1" max="8" step="1" value="1" class="zoom-range footer-zoom-range" aria-label="Zoom level from 1x to 8x" />
+          <input id="zoom-slider" type="range" min="0" max="11" step="1" value="5" class="zoom-range footer-zoom-range" aria-label="Zoom level (1x is actual size)" />
           <button id="zoom-in-btn" type="button" class="zoom-step-btn" aria-label="Zoom in" title="Zoom in">+</button>
-          <strong id="footer-zoom-label" class="footer-zoom-value">1x</strong>
+          <strong id="footer-zoom-label" class="footer-zoom-value" title="1x = actual size">8x</strong>
+          <button id="zoom-fit-btn" type="button" class="zoom-fit-btn" title="Zoom so the whole canvas fits">Fit</button>
         </span>
-        <span>Grid: <strong id="grid-label">16 × 16</strong></span>
+        <span>Grid: <strong id="grid-label">32 × 32</strong></span>
         <span>Background: <strong id="footer-bg-label">White</strong></span>
         <span id="footer-frame-wrap" hidden>Frame: <strong id="footer-frame-label">1 / 1</strong></span>
         <span title="Your drawing is autosaved in this browser">Storage: <strong id="autosave-status" class="autosave-status">Saved</strong></span>
@@ -2589,12 +2657,17 @@
       const MAX_DIM = 128;
       const MAX_LAYERS = 12;
       const MAX_FRAMES = 24;
-      // Base size of a single grid cell at 1x zoom (8x8 CSS pixels), scaling up by state.zoom
-      const BASE_CELL_SIZE = 8;
+      // Zoom is true magnification: 1x = one screen (CSS) pixel per drawing pixel
+      const ZOOM_STEPS = [1, 2, 3, 4, 6, 8, 12, 16, 24, 32, 48, 64];
+      // Keep the on-screen canvas at most this many CSS pixels on its longest side
+      const MAX_CANVAS_CSS = 4096;
+      // Limit the canvas backing store so large zooms stay light on Chromebooks
+      const MAX_BACKING_PX = 4096;
       const STORAGE_KEY = 'pixel-art-studio-autosave-v1';
       const AUTOSAVE_DELAY_MS = 250;
 
       let autosaveTimer = null;
+      let hasSavedZoom = false;
       let hasUnsavedChanges = false;
       let storageAvailable = true;
       let isInitialized = false;
@@ -2605,14 +2678,14 @@
       let draggedFrameIndex = null;
 
       function getCellCssSize() {
-        return Math.max(1, Math.round(BASE_CELL_SIZE * state.zoom));
+        return Math.max(1, Math.round(state.zoom));
       }
 
       // Central application state
       const state = {
-        theme: 'light', // 'light' | 'dark'
-        gridWidth: 16,
-        gridHeight: 16,
+        theme: 'light', // 'light' | 'neutral' | 'dark'
+        gridWidth: 32,
+        gridHeight: 32,
         frames: [], // [{ id, layers: [...], activeLayerIndex }]
         activeFrameIndex: 0,
         layers: [], // Reference to active frame's layers array (bottom-to-top)
@@ -2637,13 +2710,13 @@
         textUnderline: false,
         textStrike: false,
         resampleMethod: 'nearest', // 'nearest' | 'bilinear' | 'bicubic'
-        zoom: 1, // 1..8
+        zoom: 8, // CSS pixels per drawing pixel (one of ZOOM_STEPS)
         showGrid: true,
         gridColor: 'auto', // 'auto' (contrasts with each pixel) | '#RRGGBB'
         showTargetPreview: true,
         background: '#FFFFFF', // 'transparent' | '#RRGGBB' — drawn under all layers, never stored as pixels
         // Sidebar layout preferences (persisted separately from the drawing)
-        ui: { settingsOpen: false, animationOpen: false, layersOpen: true, colorsAdvanced: false, notifications: true, customColors: [] },
+        ui: { settingsOpen: false, animationOpen: false, layersOpen: true, colorsAdvanced: false, notifications: true, customColors: [], customColorMode: 'replace', cursorStyle: 'crosshair' },
         // Base color for the advanced shade explorer (HSL, so hue shifts don't drift)
         colorBase: { h: 0, s: 0, l: 0 },
 
@@ -2670,8 +2743,7 @@
 
       // DOM element references
       const presetSelect = document.getElementById('preset-size-select');
-      const themeToggleBtn = document.getElementById('theme-toggle-btn');
-      const themeLabel = document.getElementById('theme-label');
+      const themeSelect = document.getElementById('theme-select');
       const importImageInput = document.getElementById('import-image-input');
       const importImageBtn = document.getElementById('import-image-btn');
       const exportPngBtn = document.getElementById('export-png-btn');
@@ -2818,6 +2890,11 @@
       const footerFrameLabel = document.getElementById('footer-frame-label');
       const UI_STORAGE_KEY = 'pixel-art-studio-ui-v1';
       const notifyToggle = document.getElementById('notify-toggle');
+      const customModeSelect = document.getElementById('custom-mode-select');
+      const cursorSelect = document.getElementById('cursor-select');
+      const customModeNote = document.getElementById('custom-mode-note');
+      let selectedCustomSlot = null; // index of the custom slot the active color came from
+      let customSlotCursor = 0; // round-robin slot to overwrite when all slots are full
       const transformButtons = document.querySelectorAll('.transform-btn');
       let statusTimer = null;
       const autosaveStatus = document.getElementById('autosave-status');
@@ -3846,7 +3923,7 @@
             onionSkin: state.onionSkin,
             theme: state.theme,
             color: state.color,
-            zoom: state.zoom,
+            zoomScale: state.zoom,
             showGrid: state.showGrid,
             gridColor: state.gridColor,
             showTargetPreview: state.showTargetPreview,
@@ -3979,14 +4056,19 @@
           if (typeof parsed.onionSkin === 'boolean') {
             state.onionSkin = parsed.onionSkin;
           }
-          if (parsed.theme === 'dark' || parsed.theme === 'light') {
+          if (parsed.theme === 'dark' || parsed.theme === 'light' || parsed.theme === 'neutral') {
             state.theme = parsed.theme;
           }
           if (typeof parsed.color === 'string' && /^#[0-9A-Fa-f]{6}$/.test(parsed.color)) {
             state.color = parsed.color.toUpperCase();
           }
-          if (Number.isInteger(parsed.zoom) && parsed.zoom >= 1 && parsed.zoom <= 8) {
-            state.zoom = parsed.zoom;
+          if (Number.isInteger(parsed.zoomScale) && parsed.zoomScale >= 1 && parsed.zoomScale <= 64) {
+            state.zoom = parsed.zoomScale;
+            hasSavedZoom = true;
+          } else if (Number.isInteger(parsed.zoom) && parsed.zoom >= 1 && parsed.zoom <= 8) {
+            // Older saves stored 1..8 where each step was 8 screen pixels per drawing pixel
+            state.zoom = parsed.zoom * 8;
+            hasSavedZoom = true;
           }
           if (parsed.gridColor === 'auto' || (typeof parsed.gridColor === 'string' && /^#[0-9A-Fa-f]{6}$/.test(parsed.gridColor))) {
             state.gridColor = parsed.gridColor === 'auto' ? 'auto' : parsed.gridColor.toUpperCase();
@@ -4050,17 +4132,15 @@
       }
 
       function setTheme(nextTheme) {
-        const mode = nextTheme === 'dark' ? 'dark' : 'light';
+        const mode = nextTheme === 'dark' || nextTheme === 'neutral' ? nextTheme : 'light';
         state.theme = mode;
         document.body.setAttribute('data-theme', mode);
         cachedGridLineColor =
           getComputedStyle(document.body).getPropertyValue('--grid-line-color').trim() ||
           'rgba(15, 23, 42, 0.18)';
-        const isDark = mode === 'dark';
-        themeToggleBtn.setAttribute('aria-pressed', String(isDark));
-        themeLabel.textContent = isDark ? 'Light Theme' : 'Dark Theme';
+        themeSelect.value = mode;
         if (metaThemeColor) {
-          metaThemeColor.setAttribute('content', isDark ? '#0b1120' : '#4f46e5');
+          metaThemeColor.setAttribute('content', mode === 'dark' ? '#0b1120' : (mode === 'neutral' ? '#a6a6a6' : '#4f46e5'));
         }
         renderCanvas();
         scheduleAutosave();
@@ -4436,7 +4516,7 @@
         syncPresetSelectToDimensions(nextW, nextH);
         renderFramesUI();
         updateCropButtons();
-        syncCanvasResolution();
+        fitZoom();
         scheduleAutosave();
         showStatus('Grid resized to ' + nextW + ' × ' + nextH + ' (' + state.resampleMethod + ').', 'success');
       }
@@ -4651,7 +4731,7 @@
         syncPresetSelectToDimensions(cw, ch);
         renderFramesUI();
         updateCropButtons();
-        syncCanvasResolution();
+        fitZoom();
         scheduleAutosave();
         showStatus('Cropped canvas to ' + cw + ' × ' + ch + '.', 'success');
       }
@@ -4727,7 +4807,7 @@
         renderFramesUI();
         updateCutMoveButtons();
         updateCropButtons();
-        syncCanvasResolution();
+        setZoom(state.zoom);
         scheduleAutosave();
       }
 
@@ -4757,8 +4837,8 @@
       }
 
       /**
-       * Computes display dimensions for the canvas frame using BASE_CELL_SIZE (8px at 1x)
-       * multiplied by state.zoom (1..8), so 1x is 8x8 CSS px per grid cell and scales up cleanly.
+       * Computes display dimensions for the canvas frame: state.zoom CSS pixels per drawing pixel
+       * (1x = actual size). The backing store is capped so very large zooms stay lightweight.
        */
       function syncCanvasResolution() {
         try {
@@ -4769,7 +4849,7 @@
           canvasWrapper.style.width = cssW + 'px';
           canvasWrapper.style.height = cssH + 'px';
 
-          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          const dpr = Math.max(0.25, Math.min(window.devicePixelRatio || 1, 2, MAX_BACKING_PX / Math.max(cssW, cssH)));
           canvas.style.width = cssW + 'px';
           canvas.style.height = cssH + 'px';
           canvas.width = Math.max(1, Math.round(cssW * dpr));
@@ -5153,6 +5233,8 @@
           ({ r: baseR, g: baseG, b: baseB } = hexToRgb(state.background));
         } else if (state.theme === 'dark') {
           baseR = 23; baseG = 33; baseB = 51; // average of the dark checkerboard
+        } else if (state.theme === 'neutral') {
+          baseR = 190; baseG = 190; baseB = 190; // average of the neutral checkerboard
         } else {
           baseR = 241; baseG = 245; baseB = 249; // average of the light checkerboard
         }
@@ -5566,10 +5648,16 @@
             if (typeof parsed[key] === 'boolean') state.ui[key] = parsed[key];
           });
           if (Array.isArray(parsed.customColors)) {
+            // Keep slot positions: invalid or empty entries become empty slots
             state.ui.customColors = parsed.customColors
-              .filter((c) => typeof c === 'string' && /^#[0-9A-Fa-f]{6}$/.test(c))
-              .map((c) => c.toUpperCase())
-              .slice(0, CUSTOM_SLOTS);
+              .slice(0, CUSTOM_SLOTS)
+              .map((c) => (typeof c === 'string' && /^#[0-9A-Fa-f]{6}$/.test(c) ? c.toUpperCase() : null));
+          }
+          if (['crosshair', 'arrow', 'icons', 'dot'].indexOf(parsed.cursorStyle) !== -1) {
+            state.ui.cursorStyle = parsed.cursorStyle;
+          }
+          if (parsed.customColorMode === 'replace' || parsed.customColorMode === 'recent') {
+            state.ui.customColorMode = parsed.customColorMode;
           }
           return true;
         } catch (_err) {
@@ -5594,6 +5682,11 @@
         settingsToggleBtn.setAttribute('aria-pressed', String(ui.settingsOpen));
         panelSettings.hidden = !ui.settingsOpen;
         notifyToggle.checked = ui.notifications;
+        customModeSelect.value = ui.customColorMode;
+        cursorSelect.value = ui.cursorStyle;
+        customModeNote.textContent = ui.customColorMode === 'replace'
+          ? 'A new color replaces the custom slot you have selected (or fills an empty slot).'
+          : 'New colors are added on the left and older ones shift right.';
         updateToolPanels();
 
         animationToggleBtn.setAttribute('aria-pressed', String(ui.animationOpen));
@@ -5661,8 +5754,54 @@
         }
       }
 
+      // Paint-style tool cursors: each icon is drawn black with a white halo so it shows on any color.
+      // [svg paths, hotspot x, hotspot y] in a 24px cursor; the hotspot is the tool's working point.
+      const TOOL_CURSOR_ICONS = {
+        pencil: ['<path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>', 3, 21],
+        brush: ['<path d="m9.06 11.9 8.07-8.06a2.85 2.85 0 1 1 4.03 4.03l-8.06 8.08"/><path d="M7.07 14.94c-1.66 0-3 1.35-3 3.02 0 1.33-2.5 1.52-2 2.02 1.08 1.1 2.49 2.02 4 2.02 2.2 0 4-1.8 4-4.04a3.01 3.01 0 0 0-3-3.02z"/>', 3, 20],
+        eraser: ['<path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21"/><path d="M22 21H7"/><path d="m5 11 9 9"/>', 7, 20],
+        fill: ['<path d="m19 11-8-8-8.6 8.6a2 2 0 0 0 0 2.8l5.2 5.2c.8.8 2 .8 2.8 0L19 11Z"/><path d="m5 2 5 5"/><path d="M2 13h15"/><path d="M22 20a2 2 0 1 1-4 0c0-1.6 2-3 2-3s2 1.4 2 3Z"/>', 19, 21],
+        eyedropper: ['<path d="m2 22 1-1h3l9-9"/><path d="M3 21v-3l9-9"/><path d="m15 6 3.4-3.4a2.1 2.1 0 1 1 3 3L18 9l.4.4a2.1 2.1 0 1 1-3 3l-3.8-3.8a2.1 2.1 0 1 1 3-3l.4.4Z"/>', 3, 21],
+        blur: ['<path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>', 12, 14]
+      };
+
+      function svgCursor(inner, w, h, hx, hy, fallback) {
+        const svg = "<svg xmlns='http://www.w3.org/2000/svg' width='" + w + "' height='" + h + "'>" + inner + '</svg>';
+        return 'url("data:image/svg+xml,' + encodeURIComponent(svg).replace(/'/g, '%27') + '") ' + hx + ' ' + hy + ', ' + fallback;
+      }
+
+      const TOOL_CURSORS = {};
+      Object.keys(TOOL_CURSOR_ICONS).forEach((tool) => {
+        const [paths, hx, hy] = TOOL_CURSOR_ICONS[tool];
+        const p = paths.replace(/"/g, "'");
+        const inner =
+          "<svg viewBox='-1 -1 26 26' width='24' height='24' fill='none' stroke-linecap='round' stroke-linejoin='round'>" +
+          "<g stroke='white' stroke-width='4.5'>" + p + '</g>' +
+          "<g stroke='black' stroke-width='2'>" + p + '</g></svg>';
+        TOOL_CURSORS[tool] = svgCursor(inner, 24, 24, hx, hy, 'crosshair');
+      });
+
+      const DOT_CURSOR = svgCursor(
+        "<circle cx='8' cy='8' r='3.25' fill='black' stroke='white' stroke-width='1.5'/>", 16, 16, 8, 8, 'crosshair'
+      );
+
       function syncCanvasCursor() {
         canvas.classList.remove('cursor-eraser', 'cursor-eyedropper', 'cursor-fill', 'cursor-move', 'cursor-text');
+        canvas.style.cursor = '';
+        const mode = state.ui.cursorStyle;
+        if (mode === 'arrow') {
+          canvas.style.cursor = 'default';
+          return;
+        }
+        if (mode === 'dot') {
+          canvas.style.cursor = DOT_CURSOR;
+          return;
+        }
+        if (mode === 'icons' && TOOL_CURSORS[state.tool]) {
+          canvas.style.cursor = TOOL_CURSORS[state.tool];
+          return;
+        }
+        // Crosshair (and tools without an icon): crosshair plus a few standard per-tool cursors
         if (state.tool === 'eraser') canvas.classList.add('cursor-eraser');
         else if (state.tool === 'eyedropper') canvas.classList.add('cursor-eyedropper');
         else if (state.tool === 'fill') canvas.classList.add('cursor-fill');
@@ -5750,7 +5889,7 @@
         syncPresetSelectToDimensions(nw, nh);
         renderFramesUI();
         updateCropButtons();
-        syncCanvasResolution();
+        fitZoom();
         scheduleAutosave();
         showStatus(TRANSFORM_NAMES[op] + (nw !== w ? ' (now ' + nw + ' × ' + nh + ').' : '.'), 'success');
       }
@@ -5775,15 +5914,59 @@
         renderCanvas();
       }
 
-      function setZoom(nextZoom) {
-        const z = Math.max(1, Math.min(8, Math.round(Number(nextZoom) || 1)));
+      // Highest zoom step allowed for the current canvas size
+      function maxZoomIndex() {
+        const longest = Math.max(state.gridWidth, state.gridHeight);
+        let idx = 0;
+        for (let i = 0; i < ZOOM_STEPS.length; i++) {
+          if (ZOOM_STEPS[i] * longest <= MAX_CANVAS_CSS) idx = i;
+        }
+        return idx;
+      }
+
+      // Index of the largest zoom step that is <= scale
+      function zoomIndexFor(scale) {
+        let idx = 0;
+        for (let i = 0; i < ZOOM_STEPS.length; i++) {
+          if (ZOOM_STEPS[i] <= scale) idx = i;
+        }
+        return idx;
+      }
+
+      function setZoom(scale) {
+        const maxIdx = maxZoomIndex();
+        const idx = Math.min(zoomIndexFor(Number(scale) || 1), maxIdx);
+        const z = ZOOM_STEPS[idx];
         state.zoom = z;
-        zoomSlider.value = String(z);
+        zoomSlider.max = String(maxIdx);
+        zoomSlider.value = String(idx);
         footerZoomLabel.textContent = z + 'x';
-        zoomOutBtn.disabled = z <= 1;
-        zoomInBtn.disabled = z >= 8;
+        zoomOutBtn.disabled = idx <= 0;
+        zoomInBtn.disabled = idx >= maxIdx;
         syncCanvasResolution();
         scheduleAutosave();
+      }
+
+      function stepZoom(delta) {
+        const idx = zoomIndexFor(state.zoom) + delta;
+        setZoom(ZOOM_STEPS[Math.max(0, Math.min(ZOOM_STEPS.length - 1, idx))]);
+      }
+
+      /** Picks the largest zoom step that shows the whole canvas in the visible area. */
+      function fitZoom() {
+        // Room inside the canvas well, minus its padding, the frame border and the resize handles
+        const availW = viewportScroll.clientWidth - 40 - 4 - 28;
+        const availH = viewportScroll.clientHeight - 40 - 4 - 28;
+        if (availW <= 0 || availH <= 0) {
+          setZoom(state.zoom);
+          return;
+        }
+        let best = ZOOM_STEPS[0];
+        for (let i = 0; i < ZOOM_STEPS.length; i++) {
+          const z = ZOOM_STEPS[i];
+          if (state.gridWidth * z <= availW && state.gridHeight * z <= availH) best = z;
+        }
+        setZoom(best);
       }
 
       function detectCropHandle(cell, rect) {
@@ -5859,7 +6042,7 @@
         syncPresetSelectToDimensions(newW, newH);
         renderFramesUI();
         updateCropButtons();
-        syncCanvasResolution();
+        setZoom(state.zoom); // keep zoom, but respect the size limit for bigger canvases
         scheduleAutosave();
 
         const expanded = newW > origW || newH > origH;
@@ -6173,7 +6356,7 @@
             renderFramesUI();
             updateCutMoveButtons();
             updateCropButtons();
-            syncCanvasResolution();
+            fitZoom();
             scheduleAutosave();
             showStatus('Loaded "' + file.name + '" into a ' + targetW + ' × ' + targetH + ' grid.', 'success');
           } catch (_err) {
@@ -6191,7 +6374,7 @@
         img.src = objectUrl;
       }
 
-      function makeSwatch(hex, name) {
+      function makeSwatch(hex, name, slotIndex) {
         const btn = document.createElement('button');
         btn.type = 'button';
         const active = hex === state.color;
@@ -6203,6 +6386,8 @@
         btn.setAttribute('aria-pressed', String(active));
         btn.addEventListener('click', function () {
           cancelClearConfirmation();
+          // Remember which custom slot (if any) is selected, for "Replace selected" mode
+          selectedCustomSlot = typeof slotIndex === 'number' ? slotIndex : null;
           setActiveColor(hex);
           if (state.tool === 'eraser') {
             setTool('pencil');
@@ -6223,7 +6408,7 @@
         for (let i = 0; i < CUSTOM_SLOTS; i++) {
           const hex = state.ui.customColors[i];
           if (hex) {
-            paletteGrid.appendChild(makeSwatch(hex, 'Custom color'));
+            paletteGrid.appendChild(makeSwatch(hex, 'Custom color ' + (i + 1), i));
           } else {
             const empty = document.createElement('button');
             empty.type = 'button';
@@ -6231,7 +6416,10 @@
             empty.textContent = '+';
             empty.title = 'Pick a custom color';
             empty.setAttribute('aria-label', 'Pick a custom color');
+            const slot = i;
             empty.addEventListener('click', function () {
+              // In "Replace selected" mode the picked color lands in this exact slot
+              selectedCustomSlot = slot;
               customColorPicker.click();
             });
             paletteGrid.appendChild(empty);
@@ -6240,16 +6428,45 @@
       }
 
       /**
-       * Remembers a color in the custom row (newest first) unless it's already
-       * one of the standard palette colors.
+       * Puts a newly chosen color into the custom row (row 4), unless it's one of the
+       * standard palette colors.
+       *  - "replace": fixed slots. Replaces the selected custom slot, otherwise fills the
+       *    first empty slot, otherwise overwrites slots in turn.
+       *  - "recent": newest first; older colors shift right and the oldest drops off.
        */
       function rememberCustomColor(hex) {
         if (!hex || !/^#[0-9A-Fa-f]{6}$/.test(hex)) return;
         const value = hex.toUpperCase();
-        if (PALETTE_COLORS.some((c) => c.hex === value)) return;
-        const list = state.ui.customColors.filter((c) => c !== value);
-        list.unshift(value);
-        state.ui.customColors = list.slice(0, CUSTOM_SLOTS);
+        if (PALETTE_COLORS.some((c) => c.hex === value)) {
+          selectedCustomSlot = null;
+          return;
+        }
+
+        if (state.ui.customColorMode === 'recent') {
+          const list = state.ui.customColors.filter((c) => c && c !== value);
+          list.unshift(value);
+          state.ui.customColors = list.slice(0, CUSTOM_SLOTS);
+          selectedCustomSlot = null;
+        } else {
+          const slots = [];
+          for (let i = 0; i < CUSTOM_SLOTS; i++) slots.push(state.ui.customColors[i] || null);
+          const existing = slots.indexOf(value);
+          if (existing === -1) {
+            // Only a slot the user clicked counts as "selected"; it stays selected so
+            // repeated picks keep refining that slot. Otherwise fill the next empty slot.
+            let idx = selectedCustomSlot;
+            if (idx === null || idx < 0 || idx >= CUSTOM_SLOTS) {
+              idx = slots.indexOf(null);
+              if (idx === -1) {
+                idx = customSlotCursor % CUSTOM_SLOTS;
+                customSlotCursor++;
+              }
+            }
+            slots[idx] = value;
+            state.ui.customColors = slots;
+          }
+          // An already-saved color isn't duplicated; it simply shows as active
+        }
         saveUiPrefs();
         buildPalette();
       }
@@ -6738,21 +6955,26 @@
 
       zoomSlider.addEventListener('input', function () {
         cancelClearConfirmation();
-        setZoom(zoomSlider.value);
+        setZoom(ZOOM_STEPS[parseInt(zoomSlider.value, 10) || 0]);
       });
 
       zoomOutBtn.addEventListener('click', function () {
         cancelClearConfirmation();
-        setZoom(state.zoom - 1);
+        stepZoom(-1);
       });
 
       zoomInBtn.addEventListener('click', function () {
         cancelClearConfirmation();
-        setZoom(state.zoom + 1);
+        stepZoom(1);
       });
 
-      themeToggleBtn.addEventListener('click', function () {
-        setTheme(state.theme === 'dark' ? 'light' : 'dark');
+      document.getElementById('zoom-fit-btn').addEventListener('click', function () {
+        cancelClearConfirmation();
+        fitZoom();
+      });
+
+      themeSelect.addEventListener('change', function () {
+        setTheme(themeSelect.value);
       });
 
       transformButtons.forEach((btn) => {
@@ -6760,6 +6982,22 @@
           if (btn.dataset.scope === 'selection') transformSelection(btn.dataset.transform);
           else transformImage(btn.dataset.transform);
         });
+      });
+
+      cursorSelect.addEventListener('change', function () {
+        setUiPref('cursorStyle', cursorSelect.value);
+        syncCanvasCursor();
+      });
+
+      customModeSelect.addEventListener('change', function () {
+        const mode = customModeSelect.value === 'recent' ? 'recent' : 'replace';
+        if (mode === 'recent') {
+          // Close up any gaps left by fixed slots so newest-first ordering makes sense
+          state.ui.customColors = state.ui.customColors.filter(Boolean);
+          buildPalette();
+        }
+        selectedCustomSlot = null;
+        setUiPref('customColorMode', mode);
       });
 
       notifyToggle.addEventListener('change', function () {
@@ -6970,6 +7208,10 @@
         setZoom(state.zoom);
         setTheme(state.theme);
         isInitialized = true;
+        if (!hasSavedZoom) {
+          // First run: open the canvas as large as fits
+          window.requestAnimationFrame(fitZoom);
+        }
 
         if (restoredArtwork) {
           showStatus('Restored your saved canvas from browser storage.', 'info');

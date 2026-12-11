@@ -36,7 +36,7 @@ No download or account is needed. Install it straight from the browser:
 
 ### Colors
 * **Basic palette:** A Paint-style 7-column palette: black, 50% gray, white, light and dark gray, brown, and tan; the rainbow (red, orange, yellow, green, blue, indigo, violet); and a lighter version under each rainbow color.
-* **Custom colors row:** A fourth row remembers up to 7 colors you've used that aren't in the palette (from the Custom picker, eyedropper, or Advanced shades), newest first. Empty **+** slots open the color picker. Custom colors are remembered in this browser.
+* **Custom colors row:** A fourth row holds up to 7 colors you've used that aren't in the palette (from the Custom picker, eyedropper, or Advanced shades). By default (**Replace**), click a custom slot and the next color you pick replaces it; with no slot selected, new colors fill the next empty slot. Empty **+** slots open the color picker and fill that exact slot. Switch to **Shift** in Settings to have new colors added on the left with older ones shifting right. Custom colors are remembered in this browser.
 * **Advanced mode:** Flip the Colors section to **Advanced** to get rows of darker/lighter and duller/more vivid shades of the selected color, plus a hue slider. Picking a shade keeps the base color, so you can explore without the rows drifting.
 
 ### Layers & Animation
@@ -44,11 +44,11 @@ No download or account is needed. Install it straight from the browser:
 * **Animation Timeline:** Toggle the **Animation** button under Tools to show or hide the timeline. Create up to 24 animation frames with Play/Pause preview, adjustable playback speed (1–24 FPS), **Onion Skin** overlay, drag-and-drop frame reordering, and one-click horizontal **Sprite Sheet PNG** export.
 
 ### Canvas, Import & Export
-* **Flexible Grid Sizes:** Quick presets (`16×16`, `24×24`, `32×32`, `48×48`, `64×64`) or custom dimensions from `4×4` up to `128×128`, both in the Crop & Resize tool panel.
+* **Flexible Grid Sizes:** New drawings start at `32×32`. Quick presets (`16×16`, `24×24`, `32×32`, `48×48`, `64×64`) or custom dimensions from `4×4` up to `128×128` are in the Crop & Resize tool panel.
 * **Canvas Background:** Set from the Colors section: start on **White** (default), **Black**, a **Custom** color, or **Transparent**. The background sits beneath every layer and frame, so onion skinning and the eraser work naturally, and it is included in PNG and sprite sheet exports unless set to Transparent.
 * **Resampling Methods:** Resize artwork using **Nearest Neighbor**, **Linear (Bilinear)**, or **Cubic (Bicubic)** interpolation.
-* **Viewport & History:** `1×` to `8×` zoom controls in the info bar above the canvas with a scrollable stage, plus Undo, Redo, and two-step Clear Canvas buttons in the top bar (40-step history).
-* **Settings Panel:** The **Settings** button under Tools opens in place of the current tool's options (the tool stays selected) and holds the Light/Dark theme, grid lines, grid line color, hover pixel-target preview, and notification toggles.
+* **Viewport & History:** true-size zoom from `1×` (actual pixels) up to `64×` in the info bar above the canvas, with a **Fit** button that shows the whole canvas (applied automatically for new canvases, resizes, rotations, and loaded PNGs) and a scrollable stage, plus Undo, Redo, and two-step Clear Canvas buttons in the top bar (40-step history).
+* **Settings Panel:** The **Settings** button under Tools opens in place of the current tool's options (the tool stays selected) and holds the Light, Neutral (mid-gray), or Dark theme, grid lines, grid line color, hover pixel-target preview, cursor style (**Crosshair**, **Arrow**, Paint-style **Tool icons**, or a precise **Dot**), and notification toggles.
 * **Notifications:** Brief messages float at the bottom of the window and fade on their own without moving the canvas. Informational messages can be turned off in Settings; warnings always show.
 * **Grid Line Color:** **Auto** (default) picks a dark or light line for every cell edge based on the pixels on either side, so the grid stays visible on black backgrounds and dark artwork. **Light**, **Dark**, or a **Custom** color are also available.
 * **Remembered Layout:** Which panels are open (Settings, Animation, Layers, Basic/Advanced colors) is remembered between visits.
